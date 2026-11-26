@@ -1,0 +1,2542 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oulpan</title>
+<meta name="description" content="Aide à l'oulpan pour les enfants olim hadashim : Claude joue le rôle de la professeure et explique l'hébreu en français, pas à pas.">
+<meta name="theme-color" content="#f3f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1321" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Noto+Sans+Ethiopic:wght@400;600&family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one-column phone app. Hebrew originals and calculations sit on squared notebook paper
+   (מחברת משבצות) with the red margin on the RIGHT, as in an Israeli notebook; translations sit beside them in plain type. */
+:root{
+  --paper:#f3f6fb;      /* page ground, cool white */
+  --sheet:#ffffff;      /* cards */
+  --ink:#17233d;        /* navy ink */
+  --ink-2:#56627b;      /* secondary text */
+  --line:#d8e0eb;       /* hairlines */
+  --grid:rgba(52,96,170,.13);   /* notebook squares */
+  --accent:#2347b0;     /* blue pen */
+  --accent-2:#e7edff;   /* blue wash */
+  --on-accent:#ffffff;
+  --margin:#d44a44;     /* notebook margin red */
+  --marker:#ffef6a;     /* highlighter */
+  --note:#fff7d1;       /* sticky note */
+  --good:#16805a; --good-bg:#e3f4ec;
+  --warn:#a3501a; --warn-bg:#fcefe2;
+  --shadow:0 1px 2px rgba(20,40,80,.06),0 8px 22px rgba(20,40,80,.07);
+  --font-ui:"Rubik","Noto Sans Ethiopic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-he:"Frank Ruhl Libre","Rubik","Arial Hebrew","Times New Roman",serif;
+  --r:14px;
+  --viewer:#0b0f18;     /* photo viewer stays dark in both themes */
+  --on-viewer:#f2f5fb;
+  --viewer-hover:rgba(255,255,255,.14);
+  --crop-shade:rgba(0,0,0,.58);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0d1321; --sheet:#151e31; --ink:#e6ecf7; --ink-2:#9ca9c1; --line:#27324a;
+    --grid:rgba(150,180,235,.10); --accent:#87a5ff; --accent-2:#1c2848; --on-accent:#0a1120;
+    --margin:#e5726c; --marker:rgba(255,229,80,.32); --note:#2b2715;
+    --good:#52c993; --good-bg:#11301f; --warn:#f0a565; --warn-bg:#33230f;
+    --shadow:0 1px 0 rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0d1321; --sheet:#151e31; --ink:#e6ecf7; --ink-2:#9ca9c1; --line:#27324a;
+  --grid:rgba(150,180,235,.10); --accent:#87a5ff; --accent-2:#1c2848; --on-accent:#0a1120;
+  --margin:#e5726c; --marker:rgba(255,229,80,.32); --note:#2b2715;
+  --good:#52c993; --good-bg:#11301f; --warn:#f0a565; --warn-bg:#33230f;
+  --shadow:0 1px 0 rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.app{max-width:560px;margin:0 auto;padding-inline:16px;padding-block:0 56px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-inline:-16px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{justify-self:start;display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:4px 0;cursor:pointer}
+.brand-name{font-weight:700;font-size:1.15rem;letter-spacing:-.01em}
+.brand-he{font-family:var(--font-he);font-size:1.15rem;color:var(--margin)}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:var(--accent);color:var(--on-accent);font-family:var(--font-he);font-weight:700;font-size:1.3rem;line-height:1}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;color:var(--ink)}
+.icon-btn:hover{background:var(--accent-2)}
+.icon-btn.sm{width:36px;height:36px;border-radius:10px;color:var(--ink-2)}
+.icon{display:inline-flex;flex:none}
+.icon svg{display:block}
+
+.screen{display:flex;flex-direction:column;gap:20px;padding-top:22px}
+.title{font-size:1.55rem;line-height:1.2;font-weight:700;margin:0;letter-spacing:-.015em}
+.eyebrow{margin:0 0 -14px;font-size:.8rem;font-weight:500;color:var(--ink-2)}
+.meta{margin:-12px 0 0;color:var(--ink-2);font-size:.92rem}
+.sec-title{font-size:.76rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0}
+.tr-label{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.block{display:flex;flex-direction:column;gap:10px}
+.fine{margin:0;font-size:.82rem;color:var(--ink-2)}
+.empty{margin:0;color:var(--ink-2)}
+.badge{align-self:flex-start;justify-self:start;font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--accent-2);color:var(--accent)}
+.alert{margin:0;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:.95rem}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);font-weight:500;cursor:pointer;text-align:center;line-height:1.25}
+.btn:hover{border-color:var(--accent)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn-ghost{background:transparent}
+.btn-big{min-height:60px;font-size:1.05rem}
+.btn-wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed="true"]{background:var(--accent-2);border-color:var(--accent);color:var(--accent)}
+.link-btn{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--accent);font-size:.92rem;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link-btn:disabled{opacity:.5}
+
+/* notebook paper */
+.grid-paper{background-color:var(--sheet);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px}
+.he{font-family:var(--font-he);font-size:1.22rem;line-height:1.75;white-space:pre-line;text-align:right;margin:0;padding:12px 16px 12px 14px;border:1px solid var(--line);border-right:3px solid var(--margin);border-radius:8px 0 0 8px;overflow-wrap:anywhere}
+.he-inline{font-family:var(--font-he)}
+.translit{margin:2px 0 10px;color:var(--ink-2);font-style:italic;font-size:.95rem;white-space:pre-line}
+.he-line{font-family:var(--font-he);text-align:right;font-size:1.3rem}
+.he-wrap{display:grid;gap:2px}
+.he-tools{display:flex;justify-content:flex-start}
+.profile-row{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.profile-row .btn{flex:1}
+.tr{display:grid;gap:4px}
+.tr-text{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.math{font-size:1.2rem;line-height:1.9;padding:8px 14px;border-radius:8px;border:1px solid var(--line);white-space:pre-line;font-variant-numeric:tabular-nums;overflow-x:auto}
+.mrun{unicode-bidi:isolate}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.8em;margin:0 .12em;font-variant-numeric:tabular-nums}
+.frac>span[aria-hidden]{padding:0 .18em}
+.frac .num{border-bottom:1.5px solid currentColor;padding-bottom:1px}
+.frac .den{padding-top:2px}
+
+/* home */
+.today{font-size:clamp(1.65rem,6.4vw,2.15rem);line-height:1.12;font-weight:700;letter-spacing:-.02em;margin:0}
+.today-he{font-family:var(--font-he);font-size:1.3rem;color:var(--ink-2);margin:6px 0 0}
+.strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:none;border:0;padding:0;margin-top:14px;cursor:pointer;text-align:left}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--sheet);border:1px solid var(--line);font-size:.9rem}
+.chip-attn{border-color:var(--accent);color:var(--accent);font-weight:500}
+.strip-edit{font-size:.86rem;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:16px;min-height:140px;border-radius:var(--r);border:1px solid var(--line);background-color:var(--sheet);text-align:left;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.tile:hover{border-color:var(--accent)}
+.tile:active{transform:scale(.985)}
+.tile-main:hover{border-right-color:var(--margin)}
+.example-head{display:flex;flex-direction:column;gap:6px}
+.tile-main{grid-column:1/-1;min-height:178px;padding:20px;border-right:3px solid var(--margin);box-shadow:var(--shadow)}
+.tile-ico{position:absolute;top:16px;left:16px;color:var(--ink-2)}
+.tile-main .tile-ico{top:20px;left:20px;color:var(--accent)}
+.tile-he{align-self:flex-end;font-family:var(--font-he);font-size:1.55rem;font-weight:500;line-height:1;color:var(--accent)}
+.tile-main .tile-he{font-size:2.7rem}
+.tile-title{margin-top:10px;font-weight:600;font-size:1.08rem;line-height:1.25}
+.tile-main .tile-title{margin-top:auto;font-size:1.35rem}
+.tile-sub{color:var(--ink-2);font-size:.88rem;line-height:1.4}
+.example{display:grid;gap:10px;padding:14px 16px;border:1px dashed var(--line);border-radius:var(--r);background:transparent;text-align:left;cursor:pointer}
+.example:hover{border-color:var(--accent)}
+.example-he{font-family:var(--font-he);font-size:1.12rem;text-align:right}
+.example-cta{display:flex;align-items:center;gap:6px;color:var(--accent);font-weight:500;font-size:.95rem}
+.recent-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);overflow:hidden}
+.recent-row{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 14px;background:none;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer}
+.recent-list li:first-child .recent-row{border-top:0}
+.recent-ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--accent-2);color:var(--accent)}
+.recent-main{display:grid;min-width:0}
+.recent-title{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-meta{font-size:.82rem;color:var(--ink-2)}
+
+/* capture */
+.cap-body{display:flex;flex-direction:column;gap:14px}
+.tip{margin:0;color:var(--ink-2)}
+.cap-actions{display:grid;gap:10px}
+.file-btn{position:relative;overflow:hidden;cursor:pointer}
+.file-btn input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.file-btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.file-btn.is-disabled{opacity:.45;pointer-events:none}
+.thumb-ph{width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:6px;color:var(--ink-2);font-size:.85rem}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.thumbs:empty{display:none}
+.thumb{position:relative;aspect-ratio:3/4;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--sheet)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--sheet);color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+
+/* working */
+.working{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 12px;text-align:center}
+.scan{position:relative;width:min(210px,70%);aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.scan img{width:100%;height:100%;object-fit:cover;display:block}
+.scan-line{position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent);box-shadow:0 0 14px var(--accent);animation:scan 2.2s ease-in-out infinite alternate}
+@keyframes scan{to{top:calc(100% - 3px)}}
+.pen{display:flex;gap:6px;padding:14px 18px;border-radius:10px;border:1px solid var(--line)}
+.pen i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.pen i:nth-child(2){animation-delay:.2s}.pen i:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+.working-label{margin:0;font-weight:600;font-size:1.05rem}
+
+/* exercises */
+.ex-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.ex-card{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r);background:var(--sheet);border:1px solid var(--line)}
+.ex-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.ex-head .he-inline{font-weight:500;font-size:1.1rem;color:var(--ink-2)}
+.figure{margin:0;padding:10px 12px;border-radius:10px;background:var(--accent-2);font-size:.95rem;display:grid;gap:2px}
+.notice{margin:0;display:flex;gap:8px;align-items:center;color:var(--good);font-size:.92rem}
+
+/* solve */
+.callout{display:grid;gap:4px;padding:14px 16px;border-radius:12px;background:var(--accent-2)}
+.callout p{margin:0}
+.given{margin:0;padding-left:20px;display:grid;gap:4px}
+.method-name{margin:0;font-weight:500}
+.method-he{margin:0;font-family:var(--font-he);font-size:1.15rem;text-align:right;color:var(--ink-2)}
+.steps{list-style:none;margin:0;padding:0}
+.step{position:relative;display:grid;grid-template-columns:32px 1fr;gap:12px;padding-bottom:20px;animation:rise .35s ease both}
+.step::before{content:"";position:absolute;left:15px;top:36px;bottom:6px;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step-n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums}
+.step-body{min-width:0;display:flex;flex-direction:column;gap:8px}
+.step-title{margin:4px 0 0;font-size:1.05rem;font-weight:600;line-height:1.3}
+.step-explain{margin:0}
+.step-ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-left:44px}
+.help{display:grid;gap:4px;padding:12px 14px;border-radius:10px;background:var(--note)}
+.help-text{margin:0;white-space:pre-line}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.answer{display:grid;gap:12px;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--sheet);box-shadow:var(--shadow);animation:rise .35s ease both}
+.answer-main{margin:0;font-size:1.15rem;font-weight:600;white-space:pre-line}
+.nb-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.notebook{display:grid;gap:6px}
+.check,.watch{display:grid;gap:2px;padding:12px 14px;border-radius:10px}
+.check{background:var(--good-bg)} .check .tr-label{color:var(--good)}
+.watch{background:var(--warn-bg)} .watch .tr-label{color:var(--warn)}
+.check p,.watch p{margin:0}
+.divider{height:1px;background:var(--line);border:0;margin:4px 0}
+.practice-card{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--sheet)}
+.field{display:flex;gap:8px}
+input[type=text],input[type=search],textarea{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:52px}
+input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-2)}
+.feedback{margin:0;padding:10px 12px;border-radius:10px}
+.feedback.ok{background:var(--good-bg)} .feedback.no{background:var(--warn-bg)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.chat:empty{display:none}
+.msg{max-width:90%;padding:10px 14px;border-radius:14px;white-space:pre-line;overflow-wrap:anywhere}
+.msg p{margin:0}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--sheet);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ask-row{display:flex;gap:8px;align-items:flex-end}
+
+/* lesson */
+.title-he{margin:-12px 0 0;font-family:var(--font-he);font-size:1.3rem;text-align:right;color:var(--ink-2)}
+.ideas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ideas li{position:relative;padding-left:22px}
+.ideas li::before{content:"";position:absolute;left:0;top:.45em;width:12px;height:10px;border-radius:2px;background:var(--marker);box-shadow:inset 0 0 0 1px var(--line)}
+.pairs{display:grid;gap:16px}
+.pair{display:grid;gap:6px}
+.statement{margin:0;font-weight:500;white-space:pre-line}
+.q{border:1px solid var(--line);border-radius:12px;background:var(--sheet);padding:12px 14px}
+.q summary{cursor:pointer;font-weight:500}
+.q p{margin:8px 0 0;color:var(--ink-2);white-space:pre-line}
+
+/* words */
+.words{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);overflow:hidden}
+.word{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:10px 10px 10px 14px;border-top:1px solid var(--line)}
+.word.has-del{grid-template-columns:1fr auto auto auto}
+.word:first-child{border-top:0}
+.word-text{display:grid;gap:1px;min-width:0}
+.word-mean{margin:0;overflow-wrap:anywhere}
+.word-tr{font-size:.84rem;color:var(--ink-2);font-style:italic}
+.word-he{font-family:var(--font-he);font-size:1.45rem;line-height:1.25;padding:0 4px;background:linear-gradient(transparent 56%,var(--marker) 56%);color:var(--ink)}
+.reveal-btn{justify-self:start;background:none;border:1px dashed var(--line);border-radius:8px;padding:4px 10px;color:var(--ink-2);cursor:pointer;font-size:.88rem}
+.is-example{opacity:.85}
+.lex-tools{display:grid;grid-template-columns:1fr auto;gap:8px}
+
+/* settings */
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.choice{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);cursor:pointer;text-align:left}
+.choice[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-2)}
+.choice-main{font-weight:500}
+.choice-sub{font-size:.8rem;color:var(--ink-2)}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grade{align-items:center;padding:10px 4px;text-align:center}
+.grade-he{font-family:var(--font-he);font-size:1.35rem;font-weight:500;line-height:1.2}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;max-width:calc(100% - 32px);padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:.92rem;box-shadow:var(--shadow)}
+
+.setup{display:grid;gap:6px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--accent);background:var(--accent-2);text-align:left;cursor:pointer}
+.key-box{padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet)}
+input[type=password]{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
+
+/* v2: home tiles, parent area, photos, coach, feedback, work check */
+.tile-wide{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:14px 16px}
+.tile-wide .tile-ico{position:static}
+.tile-text{display:grid;gap:2px;min-width:0}
+.tile-wide .tile-title{margin:0}
+.tile-wide .tile-he{align-self:center}
+.parent-link{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--sheet);text-align:left;cursor:pointer}
+.parent-link:hover{border-color:var(--accent)}
+.parent-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent-2);color:var(--accent)}
+.choice-sm{padding:10px 12px}
+.field-label{font-size:.92rem;font-weight:500}
+.pin-input{font:inherit;font-size:1.6rem;letter-spacing:.5em;text-align:center;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;max-width:220px}
+.pin-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-2)}
+.photo-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.photo-thumb{flex:none;width:84px;aspect-ratio:3/4;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--sheet);cursor:zoom-in}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.viewer{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--viewer);color:var(--on-viewer);padding-top:env(safe-area-inset-top,0px)}
+.viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
+.viewer-tools{display:flex;gap:2px}
+.viewer .icon-btn{color:var(--on-viewer)}
+.viewer .icon-btn:hover{background:var(--viewer-hover)}
+.viewer-count{font-size:.9rem;font-variant-numeric:tabular-nums}
+.viewer-scroll{flex:1;overflow:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
+.viewer-scroll img{display:block;max-width:none;margin:0 auto}
+.crop-title{font-weight:600;text-align:center}
+.crop-hint{margin:0;padding:0 16px 6px;font-size:.92rem;line-height:1.4;color:var(--on-viewer);opacity:.85}
+.crop-stage{flex:1;min-height:0;display:grid;place-items:center;padding:14px;overflow:hidden;touch-action:none}
+.crop-frame{position:relative}
+.crop-view{display:block}
+.crop-box{position:absolute;box-shadow:0 0 0 9999px var(--crop-shade);outline:2px solid var(--on-viewer);cursor:move;touch-action:none}
+.crop-box:focus-visible{outline:3px solid var(--accent)}
+.crop-handle{position:absolute;width:26px;height:26px;border:4px solid var(--on-viewer);touch-action:none}
+.crop-handle::before{content:"";position:absolute;inset:-14px}
+.h-tl{left:-5px;top:-5px;border-right:0;border-bottom:0;cursor:nwse-resize}
+.h-tr{right:-5px;top:-5px;border-left:0;border-bottom:0;cursor:nesw-resize}
+.h-bl{left:-5px;bottom:-5px;border-right:0;border-top:0;cursor:nesw-resize}
+.h-br{right:-5px;bottom:-5px;border-left:0;border-top:0;cursor:nwse-resize}
+.crop-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.crop-ghost{background:transparent;color:var(--on-viewer);border-color:var(--viewer-hover)}
+.thumb .thumb-crop{top:auto;right:auto;left:6px;bottom:6px}
+.he-edit{font-family:var(--font-he);font-size:1.15rem;line-height:1.7;text-align:right}
+.israel{display:grid;gap:6px;padding:12px 14px;border-radius:12px;border:1px dashed var(--margin);background:var(--sheet)}
+.israel .tr-label{color:var(--margin)}
+.israel ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.coach{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r);border:1px solid var(--line);border-right:3px solid var(--margin);background:var(--sheet);box-shadow:var(--shadow)}
+.coach-title{margin:0;font-size:1.15rem;font-weight:600}
+.hint-card{display:grid;gap:6px;padding:12px 14px;border-radius:10px;background:var(--note);animation:rise .35s ease both}
+.hint-card p{margin:0}
+.hint-btn{justify-content:flex-start}
+.copy-box{display:grid;gap:10px;padding:16px;border-radius:var(--r);border:1px dashed var(--accent);background:var(--sheet)}
+.copy-box .sec-title{display:flex;align-items:center;gap:6px}
+.copy-res{display:grid;gap:10px}
+.res-row{display:grid;gap:2px}
+.res-row p{margin:0;white-space:pre-line}
+.res-hint{padding:10px 12px;border-radius:10px;background:var(--note)}
+.res-good{padding:10px 12px;border-radius:10px;background:var(--good-bg)}
+.res-good .tr-label{color:var(--good)}
+.pill{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:4px 12px;border-radius:999px;font-size:.88rem;font-weight:600}
+.pill-correct{background:var(--good-bg);color:var(--good)}
+.pill-error{background:var(--warn-bg);color:var(--warn)}
+.pill-incomplete{background:var(--accent-2);color:var(--accent)}
+.pill-unreadable{background:var(--paper);color:var(--ink-2);border:1px solid var(--line)}
+.fb-box{display:grid;gap:10px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--sheet)}
+.fb-q{font-weight:500}
+.fb-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);cursor:pointer;font-size:.9rem}
+.chip-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-2);color:var(--accent)}
+.fb-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fb-list li{display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);font-size:.92rem}
+.fb-when{color:var(--ink-2);font-size:.82rem}
+.fb-comment{font-style:italic}
+
+.tex{white-space:nowrap}
+.tex .katex{font-size:1.06em}
+.math .katex{font-size:1.08em}
+.he .tex,.he .katex{direction:ltr;unicode-bidi:isolate}
+.tr-head,.step-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.step-head .step-title{margin:0}
+.step-head .listen{margin:-6px -6px 0 0;flex:none}
+.listen.is-speaking{background:var(--accent-2);color:var(--accent)}
+.tile-due .tile-sub{color:var(--accent);font-weight:600}
+input[type=date]{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;min-height:46px}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+.pick-list,.plan-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pick-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);cursor:pointer}
+.pick-row:has(input:checked){border-color:var(--accent)}
+.plan-item .pick-row{align-items:flex-start}
+.plan-item .pick-row input{margin-top:2px}
+.plan-date{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.plan-task{line-height:1.45}
+.plan-item.is-today .pick-row{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-2)}
+.plan-item.is-today .plan-date{color:var(--accent)}
+.plan-item.is-done .plan-task{color:var(--ink-2);text-decoration:line-through}
+.sheet-topic{display:grid;gap:10px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--sheet)}
+.sheet-topic+.sheet-topic{margin-top:10px}
+.progress{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress-fill{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
+.review-card{display:grid;gap:12px;justify-items:center;text-align:center;padding:26px 18px;border-radius:var(--r);border:1px solid var(--line);background-color:var(--sheet);box-shadow:var(--shadow)}
+.review-front{margin:0;font-size:1.5rem;font-weight:600;line-height:1.3}
+.review-he{font-family:var(--font-he);font-size:2.3rem;font-weight:500}
+.review-ans{display:grid;gap:6px;justify-items:center;padding-top:12px;border-top:1px dashed var(--line);width:100%}
+.review-back{margin:0;font-size:1.25rem;font-weight:600}
+.review-back.review-he{font-size:2rem}
+.review-grades{justify-content:center;width:100%}
+.review-grades .btn{flex:1 1 0}
+.week-card{display:grid;gap:12px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--sheet)}
+
+@media (prefers-reduced-motion: reduce){
+  .scan-line{animation:none;top:50%}
+  .pen i,.step,.answer,.hint-card{animation:none}
+  .tile{transition:none}
+  .progress-fill{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="bar" id="bar"></header>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- reference data ---------- */
+const LANGS=[
+  {code:"fr",native:"Français",en:"French"}
+];
+const HE_GRADES=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ז׳","ח׳","ט׳","י׳","י״א","י״ב"];
+const GRADE_LOCAL={
+  fr:n=>["CP","CE1","CE2","CM1","CM2","6ᵉ","5ᵉ","4ᵉ","3ᵉ","2ⁿᵈᵉ","1ʳᵉ","Terminale"][n-1],
+  en:n=>"Grade "+n,
+  ru:n=>n+" класс",
+  uk:n=>n+" клас",
+  es:n=>n+".º grado"
+};
+
+/* ---------- interface text ---------- */
+const UI={
+fr:{
+  today:"Qu'est-ce qu'on fait aujourd'hui ?",chooseGrade:"Choisis ta classe",edit:"Modifier",
+  tileEx:"Mes exercices",tileExSub:"Photographie tes exercices : traduction et résolution pas à pas",
+  tileLesson:"Ma leçon",tileLessonSub:"Comprendre une leçon écrite en hébreu",
+  tileLex:"Mon lexique",tileLexSub:{one:"{n} mot en hébreu",other:"{n} mots en hébreu"},
+  exampleBadge:"Exemple",exampleTitle:"Voir un exercice déjà expliqué",exampleNote:"Préparé à l'avance pour te montrer l'appli",
+  recent:"Récemment",modeEx:"Exercices",modeLesson:"Leçon",
+  settings:"Réglages",langQ:"Dans quelle langue veux-tu les explications ?",gradeQ:"En quelle classe es-tu ?",gradeHint:"Ta classe à l'école en Israël",save:"Enregistrer",
+  capEx:"Photographie tes exercices",capLesson:"Photographie ta leçon",
+  capTip:"Une page à la fois, bien à plat et bien éclairée. Jusqu'à {n} photos.",
+  takePhoto:"Prendre une photo",pickImage:"Choisir une image",analyze:"Analyser",remove:"Retirer la photo",
+  privacy:"Les photos sont envoyées à Claude uniquement pour l'analyse.",
+  reading:"Je lis la page…",solving:"Je prépare l'explication…",waitNote:"Cela peut prendre jusqu'à une minute.",stop:"Arrêter",
+  exFound:{one:"{n} exercice",other:"{n} exercices"},
+  figure:"Figure",explainBtn:"M'expliquer la résolution",reviewBtn:"Revoir l'explication",another:"Photographier une autre page",
+  pageWords:"Mots de la page",addedN:{one:"{n} mot ajouté à ton lexique",other:"{n} mots ajoutés à ton lexique"},
+  exLabel:"Exercice",goal:"Ce qu'on te demande",given:"Les données",method:"La méthode",
+  nextStep:"Étape suivante",showAll:"Tout afficher",help:"Je ne comprends pas cette étape",helpTitle:"Autrement dit",
+  showAnswer:"Voir la réponse",answer:"Réponse",writeHe:"À écrire dans ton cahier",copy:"Copier",copied:"Copié",copyFail:"Sélectionne le texte pour le copier.",
+  check:"Pour vérifier",watchOut:"Attention au piège",
+  practice:"M'entraîner sur un exercice similaire",practiceTitle:"À toi de jouer",yourAnswer:"Ta réponse",verify:"Vérifier",seeSolution:"Voir la solution",
+  ask:"Une question sur cet exercice ?",askLesson:"Une question sur cette leçon ?",askPh:"Écris ta question…",send:"Envoyer",you:"Toi",
+  keyIdeas:"À retenir",translation:"Traduction",workedEx:"Exemple résolu",checkQs:"Vérifie que tu as compris",
+  lexTitle:"Mon lexique",lexEmpty:"Ton lexique est vide pour l'instant. Les mots importants de chaque page photographiée s'ajoutent ici automatiquement.",
+  review:"Mode révision",searchPh:"Chercher un mot",del:"Supprimer",listen:"Écouter",noVoice:"Aucune voix en hébreu sur cet appareil.",
+  errNoAI:"L'analyse par IA fonctionne quand cette appli est ouverte dans Claude.",
+  errDenied:"Claude n'a pas été autorisé pour cette appli. L'exemple et ton lexique restent disponibles.",
+  errRate:"Trop de demandes pour le moment. Réessaie dans quelques minutes.",
+  errImage:"Cette image n'a pas pu être lue. Essaie une autre photo (JPEG ou PNG).",
+  errLogin:"Reconnecte-toi à Claude, puis réessaie.",
+  errImagesOff:"Ici, les photos ne peuvent pas être envoyées à Claude. Tape ou colle plutôt l'énoncé ci-dessous.",
+  typeText:"Écrire ou coller l'énoncé",typePh:"Tape ou colle ici le texte en hébreu…",photo:"Photo",
+  keyTitle:"Clé API Claude (pour les parents)",keyHelp:"Crée une clé sur platform.claude.com et colle-la ici. Elle reste uniquement sur cet appareil.",
+  keyShow:"Afficher ou masquer",keySave:"Enregistrer et tester",keyTesting:"Test de la clé…",keyOk:"La clé fonctionne. Tout est prêt.",
+  keySet:"Une clé est enregistrée sur cet appareil.",keyRemoved:"Clé supprimée de cet appareil.",
+  setupTitle:"Première étape",setupText:"Un parent doit ajouter la clé API Claude dans les réglages.",setupCta:"Ouvrir les réglages",
+  install:"Installer Oulpan sur l'écran d'accueil",
+  aiNote:"Oulpan utilise une intelligence artificielle (Claude). Elle peut se tromper : en cas de doute, demande à ton professeur.",
+  errNoKey:"Aucune clé API n'est enregistrée. Un parent doit l'ajouter dans les réglages.",errBadKey:"La clé API n'est pas valide. Vérifie-la dans les réglages.",
+  errCredit:"Le crédit API est épuisé. Un parent doit en ajouter sur platform.claude.com.",errNetwork:"Pas de connexion. Vérifie Internet et réessaie.",
+  errBusy:"Claude est très sollicité en ce moment. Réessaie dans un instant.",
+  errRefused:"Cette demande n'a pas pu être traitée. Essaie une autre photo.",
+  errGeneric:"La réponse n'est pas arrivée correctement. Réessaie.",
+  nothingFound:"Je n'ai pas trouvé d'exercice de maths lisible sur cette photo.",
+  tryAgain:"Réessayer",back:"Retour",thinking:"Je réfléchis…",right:"Bravo !",notYet:"Pas encore",notFound:"Cette page n'existe plus."
+},
+};
+
+/* ---------- prepared example (no AI needed) ---------- */
+const SAMPLE={
+fr:{
+  data:{
+    topic:"Le présent des verbes",problem:"",
+    items:[
+      {label:"1",hebrew:"השלימו את המשפטים בצורה הנכונה של הפועל בהווה.\nא. דנה ___ (לכתוב) מכתב.\nב. הילדים ___ (לשחק) בגינה.",
+       translit:"hachlimou et hamichpatim bétsoura hanékhona chel hapo'al bahové.\na. Dana ___ (likhtov) mikhtav.\nb. Hayéladim ___ (léssakhek) bagina.",
+       translation:"Complétez les phrases avec la bonne forme du verbe au présent.\na. Dana ___ (écrire) une lettre.\nb. Les enfants ___ (jouer) dans le jardin.",figure:""},
+      {label:"2",hebrew:"בחרו את המילה הנכונה:\nהילדה (קוראת / קורא) ספר.",
+       translit:"bakharou et hamila hanékhona:\nhayalda (koré'et / koré) séfer.",
+       translation:"Choisissez le bon mot :\nLa fille (lit / lit) un livre.",figure:"Dans les deux choix français, le verbe est le même : en hébreu, la forme change selon qu'on parle d'une fille ou d'un garçon."}
+    ],
+    vocabulary:[
+      {he:"פועל",nikud:"פֹּעַל",translit:"po'al",meaning:"verbe (m.)"},
+      {he:"השלימו",nikud:"הַשְׁלִימוּ",translit:"hachlimou",meaning:"complétez"},
+      {he:"משפט",nikud:"מִשְׁפָּט",translit:"michpat",meaning:"phrase (m.)"},
+      {he:"הווה",nikud:"הוֹוֶה",translit:"hové",meaning:"présent (m.)"},
+      {he:"בחרו",nikud:"בַּחֲרוּ",translit:"bakharou",meaning:"choisissez"},
+      {he:"ילדה",nikud:"יַלְדָּה",translit:"yalda",meaning:"fille (f.)"},
+      {he:"ילדים",nikud:"יְלָדִים",translit:"yéladim",meaning:"enfants (m. pl.)"}
+    ]
+  },
+  solved:{0:{
+    goal:"a. Écrire le verbe « écrire » à la bonne forme pour Dana.\nb. Écrire le verbe « jouer » à la bonne forme pour les enfants.",
+    given:["Dana (דנה) est une fille : féminin singulier.","Les enfants (הילדים) : plusieurs enfants, masculin pluriel.","לכתוב (likhtov) = écrire ; לשחק (léssakhek) = jouer.","Au présent, la fin du verbe change : le féminin singulier prend ת, le masculin pluriel prend ים, le féminin pluriel prend ות."],
+    method:{name:"Au présent, le verbe s'accorde avec celui qui fait l'action (genre et nombre)",hebrew:"הווה"},
+    steps:[
+      {title:"a. Qui fait l'action ?",explain:"C'est Dana. Dana est une fille : on est au féminin singulier.",math:"דנה"},
+      {title:"a. Choisir la forme",explain:"Le verbe לכתוב a quatre formes au présent : כותב (garçon), כותבת (fille), כותבים (plusieurs garçons ou groupe mixte), כותבות (plusieurs filles). Pour Dana, on prend celle de la fille.",math:"כותבת"},
+      {title:"b. Qui fait l'action ?",explain:"Ce sont les enfants (הילדים). Un groupe d'enfants se met au masculin pluriel, même s'il y a des filles dans le groupe.",math:"הילדים"},
+      {title:"b. Choisir la forme",explain:"Pour לשחק, le masculin pluriel prend la fin ים : on ajoute ים à משחק.",math:"משחקים"}
+    ],
+    answer:"a. Dana écrit une lettre : דנה כותבת מכתב (Dana kotévet mikhtav).\nb. Les enfants jouent dans le jardin : הילדים משחקים בגינה (hayéladim messakhakim bagina).",
+    answer_hebrew:"א. דנה כותבת מכתב.\nב. הילדים משחקים בגינה.",
+    check:"Lis la phrase à voix haute : la fin du verbe (ת ou ים) doit « coller » avec celui qui fait l'action (une fille, plusieurs enfants).",
+    watch_out:"Ne recopie pas le verbe de la parenthèse tel quel (לכתוב) : au présent, le verbe s'accorde toujours avec celui qui fait l'action."
+  }}
+}
+};
+
+/* ---------- interface text added in v2 (merged into UI) ---------- */
+const UI2={
+fr:{
+  listenExpl:"Écouter l'explication",noVoiceLang:"Aucune voix dans ta langue sur cet appareil.",review:"Cacher les traductions",tileExam:"Préparer un contrôle",tileExamSub:"Fiche, plan et contrôle blanc",tileLexDue:{"one": "{n} mot à revoir aujourd'hui", "other": "{n} mots à revoir aujourd'hui"},modeExam:"Contrôle",hebLevelQ:"L'hébreu dans les explications",hebLevelHint:"Plus le niveau est haut, plus les explications reprennent les mots hébreux de la classe.",heb0:"Aucun",heb0Sub:"Tout dans ta langue",heb1:"Les mots clés",heb1Sub:"Le mot hébreu entre parenthèses, la première fois",heb2:"Plus d'hébreu",heb2Sub:"Chaque terme en hébreu et une consigne en hébreu par étape",heb3:"Presque tout en hébreu",heb3Sub:"Les termes restent en hébreu après leur première traduction",costTitle:"Coût de Claude",costMonth:{"one": "Ce mois-ci : {n} appel à Claude, environ {cost}.", "other": "Ce mois-ci : {n} appels à Claude, environ {cost}."},costNone:"Aucun appel à Claude ce mois-ci.",costPrev:"Le mois dernier : environ {cost}.",costNote:"Estimation calculée sur ce téléphone à partir des tokens renvoyés par l'API. La facture de la Console Anthropic fait foi.",weekTitle:"Bilan de la semaine",weekBtn:"Rédiger le bilan des 7 derniers jours",weekEmpty:"Aucune activité ces 7 derniers jours.",weekWorked:"Travaillé",weekProgress:"Progrès",weekDiff:"Difficultés",weekSugg:"Pour la semaine prochaine",backupTitle:"Sauvegarde",backupHint:"Un fichier avec l'historique, les photos, le lexique et les réglages. La clé API et le code parent n'y sont pas.",backupExport:"Exporter",backupImport:"Restaurer",backupWorking:"Un instant…",backupDone:"Fichier enregistré dans les téléchargements.",backupBad:"Ce fichier n'est pas une sauvegarde Oulpan.",backupConfirm:"Remplacer tout ce qui est sur ce téléphone par la sauvegarde du {date} ?",backupReplace:"Remplacer",backupRestored:"Sauvegarde restaurée.",reviewTitle:"Révision du jour",reviewNow:{"one": "Réviser maintenant ({n} mot)", "other": "Réviser maintenant ({n} mots)"},reviewNone:"Rien à revoir aujourd'hui. Reviens demain !",reviewProgress:"Mot {i} sur {n}",reviewQ:"Que veut dire ce mot ?",reviewQRev:"Comment dit-on en hébreu ?",reviewShow:"Voir la réponse",reviewKnew:"Je savais",reviewAgain:"À revoir",reviewDone:{"one": "Bravo ! {n} mot révisé.", "other": "Bravo ! {n} mots révisés."},examNewTitle:"Préparer un contrôle",examWhen:"Date du contrôle",examTopics:"Ce qui sera au contrôle",examTopicsHint:"Coche les exercices et les leçons du même chapitre.",examNoHistory:"Pas encore d'exercices dans l'historique. Prends en photo la liste donnée par le professeur, ou écris le sujet ci-dessous.",examPhoto:"Photo de la liste du professeur",examNotes:"Ce que le professeur a dit (facultatif)",examNotesPh:"Par exemple : fractions, pages 40 à 52",examGo:"Préparer mes révisions",examWorking:"Je prépare ta fiche, ton plan et un contrôle blanc…",examPastDate:"Cette date est déjà passée.",examOn:"Contrôle le {date}",examToday:"Aujourd'hui",examIn:{"one": "dans {n} jour", "other": "dans {n} jours"},examPast:"passé",examPlan:"Mon plan de révision",examSheet:"Fiche de révision",examTest:"Contrôle blanc",examTestHint:"Fais d'abord chaque question sur une feuille, sans aide. Ouvre-la ensuite pour un indice, la correction ou pour vérifier ta copie.",questionLabel:"Question",examOpenQ:"Ouvrir la question",
+  cropTitle:"Recadre sur l'exercice",cropHint:"Déplace le cadre et ses coins pour ne garder que l'exercice. Laisse ton nom en dehors.",cropRotate:"Tourner la photo",cropFull:"Toute la page",cropOk:"Valider",recrop:"Recadrer",
+  errBadKey:"La clé API ne fonctionne plus : elle a peut-être expiré ou été supprimée. Un parent doit en coller une nouvelle dans l'espace parent.",errWorkspace:"Cette clé API n'est liée à aucun espace de travail. Crée une nouvelle clé en choisissant l'espace de travail « Default ».",
+  qualityTitle:"Coût et qualité",qualityEco:"Économique",qualityEcoSub:"Haiku explique, Sonnet lit les photos et les copies. Environ 1 à 2 centimes par exercice.",qualityMax:"Qualité maximale",qualityMaxSub:"Sonnet pour tout. Environ 5 centimes par exercice.",
+  tileCheck:"Vérifier ma copie",tileCheckSub:"Je trouve la première erreur",
+  modeCheck:"Ma copie",capCheck:"Photographie ta copie",
+  capCheckTip:"Prends la feuille avec tes calculs, bien à plat. Ajoute la page de l'énoncé si elle est ailleurs. Jusqu'à {n} photos.",
+  checkBtn:"Vérifier ma copie",checking:"Je regarde ta copie…",
+  checkFound:{one:"{n} exercice vérifié",other:"{n} exercices vérifiés"},
+  stCorrect:"Juste !",stError:"Il y a une erreur",stIncomplete:"Pas encore fini",stUnreadable:"Illisible",
+  where:"Où regarder",hintLabel:"Indice",good:"Ce qui est bien",
+  checkAnother:"Vérifier une autre copie",noStatement:"L'énoncé n'est pas sur la photo.",
+  copyTitle:"Tu l'as fait dans ton cahier ?",copySub:"Photographie ta copie : je cherche la première erreur, sans te donner la réponse.",
+  copyBtn:"Photographier ma copie",copyAgain:"Vérifier une nouvelle photo",
+  readCheckTitle:"Vérifie la lecture",readCheck:"Compare le texte hébreu avec ta feuille. S'il y a une erreur (un chiffre, un signe), corrige-le avant de demander l'explication.",
+  editText:"Corriger le texte",saveText:"Enregistrer",cancel:"Annuler",retranslating:"Je retraduis le texte corrigé…",textUpdated:"Texte corrigé et retraduit",
+  yourPhoto:"Ta photo",photoHint:"Touche pour agrandir",zoomIn:"Agrandir",zoomOut:"Réduire",close:"Fermer",pageOf:"Page {i} sur {n}",prevPage:"Page précédente",nextPage:"Page suivante",
+  fbQ:"Cette explication t'aide ?",fbYes:"Oui",fbNo:"Non",fbWhat:"Qu'est-ce qui ne va pas ?",fbCalc:"Erreur de calcul",fbRead:"Énoncé mal lu",fbUnclear:"Pas clair",fbOther:"Autre",
+  fbCommentPh:"Explique en quelques mots (facultatif)",fbSend:"Envoyer",fbThanks:"Merci, c'est noté.",redo:"Refaire l'explication",redoing:"Je refais l'explication avec plus de soin…",
+  originQ:"Où as-tu appris les maths avant Israël ?",originHint:"Pour te signaler ce qui s'écrit autrement ici (virgule, opérations posées…).",originOther:"Autre pays ou toujours en Israël",diffTitle:"Ici, en Israël",
+  parentSpace:"Espace parent",parentSub:"Clé API, code parent, mode d'aide et retours",parentLocked:"Réservé aux parents",
+  pinAdvice:"Choisis un code à 4 chiffres. Il protège la clé API et les réglages parent.",pinCreate:"Nouveau code (4 chiffres)",pinConfirm:"Confirme le code",savePin:"Enregistrer le code",
+  pinEnter:"Code parent",pinWrong:"Code incorrect.",pinMismatch:"Les deux codes ne sont pas identiques.",pinFormat:"Le code doit avoir 4 chiffres.",pinSaved:"Code parent enregistré.",
+  pinChange:"Changer le code",pinForgot:"Code oublié ?",pinResetWarn:"Réinitialiser efface le code et la clé API de cet appareil. Il faudra recoller la clé.",pinResetBtn:"Réinitialiser",pinResetDone:"Code et clé effacés.",
+  unlock:"Déverrouiller",lock:"Verrouiller",
+  helpModeTitle:"Mode d'aide",helpFree:"Libre",helpFreeSub:"Indices proposés, solution accessible à tout moment",helpGuided:"Indices d'abord",helpGuidedSub:"La solution s'ouvre après un essai, une copie vérifiée ou les deux indices",
+  fbTitle:"Retours sur les explications",fbSummary:"{up} utiles · {down} signalées",fbNone:"Aucun retour pour l'instant.",
+  tryTitle:"À toi d'abord",tryQ:"À ton avis, que faut-il faire en premier ?",tryPh:"Écris ton idée, même incomplète…",tryCheck:"Vérifier mon idée",
+  hint1:"Indice 1 : la notion",hint2:"Indice 2 : la première étape",fullSolution:"Voir toute la solution",
+  lockedSolution:"Pour débloquer la solution : propose une idée, fais vérifier ta copie ou ouvre les deux indices.",
+  calcVerified:"Calculs vérifiés à la calculatrice",
+  setupText:"Un parent doit créer un code parent et ajouter la clé API Claude.",setupCta:"Ouvrir l'espace parent",
+  errNoKey:"Aucune clé API n'est enregistrée. Un parent doit l'ajouter dans l'espace parent."
+},
+};
+const UI3={
+fr:{
+  today:"Qu'est-ce qu'on voit à l'oulpan aujourd'hui ?",
+  tileEx:"Mes exercices",tileExSub:"Photographie ta fiche : consigne traduite, aide pas à pas",
+  tileLesson:"Ma leçon",tileLessonSub:"Comprendre ce qui est écrit au tableau, dans le cahier ou le livre",
+  capEx:"Photographie ta fiche d'exercices",capLesson:"Photographie ta leçon",
+  capTip:"Une page à la fois, bien à plat et bien éclairée. Jusqu'à {n} photos. Tableau de la classe : place-toi en face, sans reflet.",
+  figure:"Image, tableau ou modèle",explainBtn:"M'expliquer comment faire",
+  given:"À savoir",method:"La règle",
+  practice:"M'entraîner avec un exercice du même type",workedEx:"Un exemple analysé",
+  nothingFound:"Je n'ai pas trouvé d'hébreu lisible sur cette photo.",
+  typeText:"Écrire ou coller le texte",
+  install:"Installer Oulpan sur l'écran d'accueil",
+  aiNote:"Oulpan utilise une intelligence artificielle (Claude). Elle peut se tromper : en cas de doute, demande à ta professeure d'hébreu.",
+  hebLevelQ:"Ton niveau d'hébreu",hebLevelHint:"Je m'en sers pour doser la prononciation écrite (en lettres latines) et les explications.",
+  heb0:"Je ne lis pas encore l'hébreu",heb0Sub:"Chaque mot hébreu est accompagné de sa prononciation en lettres latines",
+  heb1:"Je lis lentement",heb1Sub:"Prononciation écrite pour tous les mots nouveaux",
+  heb2:"Je lis, mais je comprends peu",heb2Sub:"Prononciation écrite seulement pour les mots difficiles",
+  heb3:"Je me débrouille",heb3Sub:"Explications en français, très peu de prononciation écrite",
+  backupBad:"Ce fichier n'est pas une sauvegarde Oulpan.",
+  readCheck:"Compare le texte hébreu avec ta feuille. S'il y a une erreur (une lettre, un point), corrige-le avant de demander l'explication.",
+  hint1:"Indice 1 : la règle",fbCalc:"Mauvaise forme ou orthographe",
+  cropHint:"Déplace le cadre et ses coins pour ne garder que l'exercice ou la leçon. Laisse ton nom en dehors.",
+  calcVerified:"",
+  profilesTitle:"Qui travaille ?",profilesHint:"Chaque enfant a son niveau d'hébreu, son lexique et son historique.",
+  profileFirst:"Bienvenue ! Commence par entrer le prénom d'un enfant.",profileName:"Prénom de l'enfant",profileAdd:"Ajouter",
+  profileDelete:"Supprimer",profileDeleteSure:"Confirmer : supprimer {name} et tout son historique",profileSwitch:"Changer d'enfant",profileUnnamed:"Sans prénom",
+  hello:"Bonjour {name}"
+}
+};
+Object.assign(UI3.fr,{lv0:"Je débute",lv1:"Je lis lentement",lv2:"Je lis un peu",lv3:"Je me débrouille"});
+for(const l in UI2) Object.assign(UI[l],UI2[l]);
+for(const l in UI3) Object.assign(UI[l],UI3[l]);
+
+/* ---------- storage (per device, best effort) ---------- */
+let activeId="";
+const K={key:"oulpan.apikey",pin:"oulpan.pin",parent:"oulpan.parent",usage:"oulpan.usage",
+  get set(){return "oulpan."+activeId+".settings";},get hist(){return "oulpan."+activeId+".history";},
+  get lex(){return "oulpan."+activeId+".lexicon";},get fb(){return "oulpan."+activeId+".feedback";}};
+const PROF_KEY="oulpan.profiles", ACT_KEY="oulpan.active";
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+  del(k){try{localStorage.removeItem(k);}catch(e){}}
+};
+const arr=x=>Array.isArray(x)?x:[];
+const str=x=>typeof x==="string"?x.trim():(x==null||typeof x==="object"?"":String(x));
+let PROFILES=arr(store.get(PROF_KEY,[])).filter(p=>p&&p.id);
+activeId=str(store.get(ACT_KEY,""));
+if(!PROFILES.some(p=>p.id===activeId)) activeId=PROFILES.length?PROFILES[0].id:"";
+let settings,HIST,LEX,FB;
+function loadProfile(){
+  settings=Object.assign({lang:"fr",grade:null,origin:"",hebrew:1},store.get(K.set,{})||{});
+  if(!LANGS.some(l=>l.code===settings.lang)) settings.lang="fr";
+  HIST=arr(store.get(K.hist,[])); LEX=arr(store.get(K.lex,[])); FB=arr(store.get(K.fb,[]));
+}
+loadProfile();
+let PARENT=Object.assign({helpMode:"free",quality:"eco"},store.get(K.parent,{})||{});
+let USAGE=store.get(K.usage,{})||{};
+function saveProfiles(){store.set(PROF_KEY,PROFILES);store.set(ACT_KEY,activeId);}
+function selectProfile(id){activeId=id;saveProfiles();loadProfile();}
+function allHistIds(){
+  const ids=[];
+  for(const p of PROFILES){const hist=p.id===activeId?HIST:arr(store.get("oulpan."+p.id+".history",[]));for(const e of hist) ids.push(e.id);}
+  return ids;
+}
+const saveHist=()=>store.set(K.hist,HIST);
+const saveLex=()=>store.set(K.lex,LEX);
+const saveParent=()=>store.set(K.parent,PARENT);
+const saveFB=()=>{FB=FB.slice(0,200);store.set(K.fb,FB);};
+let parentUnlocked=false;
+function ens(e,k){if(!e[k]||typeof e[k]!=="object") e[k]={};return e[k];}
+
+/* Page photos are kept on the phone (IndexedDB) so an exercise can be reopened with its photo. */
+const photoDB=(()=>{
+  const mem=new Map(); let dbp=null;
+  function open(){
+    if(dbp) return dbp;
+    dbp=new Promise(res=>{
+      try{
+        const r=indexedDB.open("oulpan",1);
+        r.onupgradeneeded=()=>{try{r.result.createObjectStore("photos");}catch(e){}};
+        r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); r.onblocked=()=>res(null);
+      }catch(e){res(null);}
+    });
+    return dbp;
+  }
+  function req(rq){return new Promise((res,rej)=>{rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});}
+  async function put(id,blobs){
+    mem.set(id,blobs);
+    const db=await open(); if(!db) return;
+    try{await new Promise((res,rej)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").put(blobs,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);});}catch(e){}
+  }
+  async function get(id){
+    if(mem.has(id)) return mem.get(id);
+    const db=await open(); if(!db) return null;
+    try{const v=await req(db.transaction("photos").objectStore("photos").get(id)); if(v) mem.set(id,v); return v||null;}catch(e){return null;}
+  }
+  async function keep(ids){
+    const db=await open(); if(!db) return;
+    try{
+      const st=db.transaction("photos","readwrite").objectStore("photos");
+      const keys=await req(st.getAllKeys());
+      for(const k of keys) if(ids.indexOf(k)<0){st.delete(k);mem.delete(k);}
+    }catch(e){}
+  }
+  return {put,get,keep};
+})();
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){
+  const el=document.createElement(tag);
+  if(props) for(const k in props){
+    const v=props[k];
+    if(v==null||v===false) continue;
+    if(k==="class") el.className=v;
+    else if(k.slice(0,2)==="on"&&typeof v==="function") el.addEventListener(k.slice(2),v);
+    else el.setAttribute(k,v===true?"":v);
+  }
+  for(const kid of kids.flat(Infinity)){
+    if(kid==null||kid===false||kid==="") continue;
+    el.append(kid instanceof Node?kid:String(kid));
+  }
+  return el;
+}
+function uiLang(){return UI[settings.lang]?settings.lang:"en";}
+function t(key,vars){
+  vars=vars||{};
+  let v=UI[uiLang()][key]; if(v==null) v=UI.en[key]; if(v==null) return key;
+  if(typeof v==="object"){let r="other";try{r=new Intl.PluralRules(uiLang()).select(vars.n||0);}catch(e){} v=v[r]||v.other;}
+  return String(v).replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?vars[k]:"");
+}
+function gradeLocal(n){return (GRADE_LOCAL[uiLang()]||GRADE_LOCAL.en)(n);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function fmtDate(ts){try{return new Intl.DateTimeFormat(uiLang(),{day:"numeric",month:"short"}).format(ts);}catch(e){return "";}}
+const ORIGINS=["FR","BE","CH","CA","US","GB","RU","UA","AR","MX","BR","ET","ZA"];
+function regionName(code,lang){try{return new Intl.DisplayNames([lang||uiLang()],{type:"region"}).of(code)||code;}catch(e){return code;}}
+function hasOrigin(o){return !!o&&o!=="IL";}
+function focusSoon(el){requestAnimationFrame(()=>{try{el.focus();}catch(e){}});}
+function smoothTo(el){
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try{el.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"});}catch(e){}
+}
+
+const ICONS={
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  fwd:'<path d="M9 18l6-6-6-6"/>',
+  gear:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+  camera:'<path d="M4 8.5h3.2l1.8-2.5h6l1.8 2.5H20V19H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
+  image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-5-5-9.5 9"/>',
+  book:'<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>',
+  pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  words:'<path d="M4 6h16M4 12h11M4 18h7"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  speaker:'<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.6 7.6 0 0 1 0 11"/>',
+  copy:'<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/>',
+  x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.3 5.2 3.3 8.5s-1 6.1-3.3 8.5c-2.3-2.4-3.3-5.2-3.3-8.5s1-6.1 3.3-8.5z"/>',
+  send:'<path d="M5 12h13M12 6l6 6-6 6"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19.5h14"/>',
+  key:'<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L19 4M16 7l2.5 2.5M14 9l2 2"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  bulb:'<path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a5.5 5.5 0 0 0-3.2 10c.6.4 1 1.1 1 1.9v.6h4.4v-.6c0-.8.4-1.5 1-1.9A5.5 5.5 0 0 0 12 3.5z"/>',
+  copyCheck:'<rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5V3.5h6v1"/><path d="M8.8 13l2.3 2.3 4.4-4.6"/>',
+  thumbUp:'<path d="M7 11v8.5H4V11z"/><path d="M7 11l4-7c1.6 0 2.6 1.1 2.3 2.7L12.8 10H18a2 2 0 0 1 2 2.3l-1 5.5a2 2 0 0 1-2 1.7H7"/>',
+  thumbDown:'<g transform="rotate(180 12 12)"><path d="M7 11v8.5H4V11z"/><path d="M7 11l4-7c1.6 0 2.6 1.1 2.3 2.7L12.8 10H18a2 2 0 0 1 2 2.3l-1 5.5a2 2 0 0 1-2 1.7H7"/></g>',
+  zoomIn:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/>',
+  zoomOut:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5"/>',
+  rotate:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+  crop:'<path d="M7 3v12a2 2 0 0 0 2 2h12"/><path d="M3 7h12a2 2 0 0 1 2 2v12"/>',
+  calendar:'<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  upload:'<path d="M12 19V8M7 12.5l5-5 5 5"/><path d="M5 4.5h14"/>'
+};
+function icon(name,size){
+  const s=h("span",{class:"icon","aria-hidden":"true"});
+  const z=size||20;
+  s.innerHTML='<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[name]+'</svg>';
+  return s;
+}
+
+/* Math text: $...$ is LaTeX drawn by KaTeX; outside it, a plain a/b is drawn as a stacked fraction. */
+function mt(text){const frag=document.createDocumentFragment();frag.append(String(text==null?"":text));return frag;}
+function heBlock(text,extra){
+  const sp=speakBtn(String(text||"").replace(/_{2,}/g," "));
+  return h("div",{class:"he-wrap"},
+    h("div",{class:"he grid-paper"+(extra?" "+extra:""),lang:"he",dir:"rtl"},mt(text)),
+    sp?h("div",{class:"he-tools"},sp):null);
+}
+
+let toastTimer;
+function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;},2800);}
+function copyText(text){
+  try{
+    navigator.clipboard.writeText(text).then(()=>toast(t("copied")),()=>toast(t("copyFail")));
+  }catch(e){toast(t("copyFail"));}
+}
+function speak(text){
+  try{
+    const synth=window.speechSynthesis, voices=synth.getVoices();
+    const v=voices.find(x=>/^(he|iw)/i.test(x.lang));
+    if(!v&&voices.length){toast(t("noVoice"));return;}
+    const u=new SpeechSynthesisUtterance(String(text||"").replace(/_{2,}/g," ")); u.lang="he-IL"; if(v) u.voice=v; u.rate=.8;
+    synth.cancel(); synth.speak(u);
+  }catch(e){toast(t("noVoice"));}
+}
+function speakBtn(text){
+  if(!("speechSynthesis" in window)) return null;
+  return h("button",{class:"icon-btn sm",onclick:()=>speak(text),"aria-label":t("listen"),title:t("listen")},icon("speaker",18));
+}
+
+/* Read explanations aloud: the student's language for the explanation, a Hebrew voice for each Hebrew passage. */
+const TTS_LANG={fr:"fr-FR",en:"en-US"};
+function toSpeech(text){return String(text||"").replace(/_{2,}/g," ").replace(/\s+/g," ").trim();}
+const HE_RUN=/[֐-׿][֐-׿\s'’"׳״־.,!?\-]*/g;
+function speechSegments(text,lang){
+  const s=toSpeech(text), out=[]; let last=0,m; HE_RUN.lastIndex=0;
+  while((m=HE_RUN.exec(s))){
+    if(m.index>last) out.push({t:s.slice(last,m.index),l:lang});
+    out.push({t:m[0],l:"he"}); last=m.index+m[0].length;
+  }
+  if(last<s.length) out.push({t:s.slice(last),l:lang});
+  return out.filter(x=>/[\p{L}\p{N}]/u.test(x.t));
+}
+let speakingBtn=null;
+function stopSpeech(){
+  try{if(window.speechSynthesis) speechSynthesis.cancel();}catch(e){}
+  if(speakingBtn){speakingBtn.classList.remove("is-speaking");speakingBtn.setAttribute("aria-pressed","false");speakingBtn=null;}
+}
+function sayText(text,lang,btn){
+  try{
+    if(speakingBtn&&speakingBtn===btn){stopSpeech();return;}
+    stopSpeech();
+    const synth=window.speechSynthesis, code=TTS_LANG[lang]||lang, voices=synth.getVoices();
+    const pick=c=>voices.find(x=>x.lang&&(c==="he"?/^(he|iw)/i.test(x.lang):x.lang.slice(0,2).toLowerCase()===c.slice(0,2).toLowerCase()));
+    const hv=pick("he"), lv=pick(code), known=voices.length>0;
+    let segs=speechSegments(text,lang);
+    if(known&&!hv&&segs.some(x=>x.l==="he")) toast(t("noVoice"));
+    segs=segs.filter(x=>x.l==="he"?(!known||hv):(!known||lv));
+    if(!segs.length){if(known) toast(t("noVoiceLang"));return;}
+    speakingBtn=btn||null;
+    if(btn){btn.classList.add("is-speaking");btn.setAttribute("aria-pressed","true");}
+    segs.forEach((x,i)=>{
+      const u=new SpeechSynthesisUtterance(x.t);
+      u.lang=x.l==="he"?"he-IL":code; const v=x.l==="he"?hv:lv; if(v) u.voice=v;
+      u.rate=x.l==="he"?.8:.95;
+      if(i===segs.length-1) u.onend=u.onerror=()=>{if(speakingBtn===btn) stopSpeech();};
+      synth.speak(u);
+    });
+  }catch(e){toast(t("noVoiceLang"));}
+}
+/* A small "listen" button; getText is a string or a function read at click time. */
+function listenBtn(getText,lang){
+  if(!("speechSynthesis" in window)) return null;
+  const b=h("button",{type:"button",class:"icon-btn sm listen","aria-pressed":"false","aria-label":t("listenExpl"),title:t("listenExpl"),
+    onclick:()=>sayText(typeof getText==="function"?getText():getText,lang||settings.lang,b)},icon("speaker",18));
+  return b;
+}
+
+/* ---------- Claude API, called directly from the device with the parent's API key ---------- */
+const API_URL="https://api.anthropic.com/v1/messages";
+const MODELS={default:"claude-sonnet-5-5",complex:"claude-opus-5-5",quick:"claude-haiku-5-5"};
+const MAX_OUT={default:16000,complex:16000,quick:8000};
+/* Which model does which job. Economy: Haiku explains; Sonnet reads photos and the student's work,
+   redoes a flagged explanation and writes twin practice exercises.
+   Maximum quality: Sonnet for everything. Opus is not used. */
+const PRICES={"claude-sonnet-5-5":[2,10],"claude-haiku-5-5":[0.1,0.5],"claude-opus-5-5":[4,20]};
+function monthKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function recordUsage(model,u){
+  if(!u) return;
+  const inTok=(u.input_tokens||0)+(u.cache_creation_input_tokens||0)+(u.cache_read_input_tokens||0), outTok=u.output_tokens||0;
+  if(!inTok&&!outTok) return;
+  const p=PRICES[model]||[0,0], k=monthKey();
+  const m=USAGE[k]||(USAGE[k]={calls:0,cost:0,models:{}});
+  m.calls++; m.cost+=(inTok*p[0]+outTok*p[1])/1e6;
+  const mm=m.models[model]||(m.models[model]={calls:0,in:0,out:0});
+  mm.calls++; mm.in+=inTok; mm.out+=outTok;
+  const keys=Object.keys(USAGE).sort(); while(keys.length>12) delete USAGE[keys.shift()];
+  store.set(K.usage,USAGE);
+}
+function tier(task){
+  if(PARENT.quality==="max") return "default";
+  return {read:"default",copy:"default",redo:"default",similar:"default",exam:"default"}[task]||"quick";
+}
+function getKey(){return str(store.get(K.key,""));}
+function setKey(v){if(v) store.set(K.key,v); else store.del(K.key);}
+let installEvt=null;
+const imgLimits={maxCount:4,mediaTypes:["image/jpeg","image/png","image/webp","image/gif"]};
+function blobToBase64(blob){return readDataURL(blob).then(u=>String(u).split(",")[1]);}
+function mergeTurns(turns){
+  const out=[];
+  for(const m of turns){
+    const last=out[out.length-1];
+    if(last&&last.role===m.role) last.content+="\n\n"+m.content;
+    else out.push({role:m.role,content:String(m.content)});
+  }
+  return out;
+}
+async function buildMessages(input,images){
+  const messages=mergeTurns(typeof input==="string"?[{role:"user",content:input}]:input);
+  if(images&&images.length){
+    const blocks=[];
+    for(const img of Array.from(images)) blocks.push({type:"image",source:{type:"base64",media_type:img.type||"image/jpeg",data:await blobToBase64(img)}});
+    const last=messages[messages.length-1];
+    last.content=blocks.concat([{type:"text",text:last.content}]);
+  }
+  return messages;
+}
+async function apiPost(body,signal){
+  const key=getKey(); if(!key) throw {code:"no_key"};
+  let res;
+  try{
+    res=await fetch(API_URL,{method:"POST",signal,
+      headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify(body)});
+  }catch(e){throw (e&&e.name==="AbortError")?{code:"cancelled"}:{code:"network"};}
+  if(!res.ok){
+    let type="",msg="";
+    try{const j=await res.json(); type=(j&&j.error&&j.error.type)||""; msg=(j&&j.error&&j.error.message)||"";}catch(e){}
+    let code="upstream_error";
+    if(res.status===401||res.status===403) code="bad_key";
+    else if(/credit balance/i.test(msg)) code="no_credit";
+    else if(res.status===429) code="rate_limited";
+    else if(res.status===413) code="prompt_too_large";
+    else if(res.status===529||type==="overloaded_error") code="overloaded";
+    else if(res.status===400&&/not scoped to a workspace/i.test(msg)) code="no_workspace";
+    else if(res.status===400) code="invalid_request";
+    throw {code,message:msg};
+  }
+  return res;
+}
+/* Streaming call: text arrives piece by piece through onText. */
+async function callClaude(input,o){
+  o=o||{};
+  const tier=MODELS[o.modelTier]?o.modelTier:"default", model=MODELS[tier];
+  const messages=await buildMessages(input,o.images);
+  const res=await apiPost({model,max_tokens:o.maxTokens||MAX_OUT[tier],stream:true,messages},o.signal);
+  const reader=res.body.getReader(), dec=new TextDecoder();
+  let buf="",text="",stop=null;
+  const usage={input_tokens:0,output_tokens:0};
+  try{
+    for(;;){
+      const r=await reader.read(); if(r.done) break;
+      buf+=dec.decode(r.value,{stream:true}).replace(/\r/g,"");
+      let i;
+      while((i=buf.indexOf("\n\n"))>=0){
+        const chunk=buf.slice(0,i); buf=buf.slice(i+2);
+        const data=chunk.split("\n").filter(l=>l.indexOf("data:")===0).map(l=>l.slice(5).trim()).join("");
+        if(!data) continue;
+        let ev; try{ev=JSON.parse(data);}catch(e){continue;}
+        if(ev.type==="content_block_delta"&&ev.delta&&ev.delta.type==="text_delta"){
+          text+=ev.delta.text;
+          if(o.onText){try{o.onText({text,delta:ev.delta.text});}catch(e){}}
+        }else if(ev.type==="message_start"&&ev.message&&ev.message.usage){
+          Object.assign(usage,ev.message.usage);
+        }else if(ev.type==="message_delta"){
+          if(ev.usage&&ev.usage.output_tokens!=null) usage.output_tokens=ev.usage.output_tokens;
+          if(ev.delta&&ev.delta.stop_reason) stop=ev.delta.stop_reason;
+        }else if(ev.type==="error"){
+          throw {code:ev.error&&ev.error.type==="overloaded_error"?"overloaded":"upstream_error",message:ev.error&&ev.error.message,text};
+        }
+      }
+    }
+  }catch(e){
+    if(e&&e.code) throw e;
+    if(e&&e.name==="AbortError") throw {code:"cancelled",text};
+    throw {code:"network",text};
+  }finally{recordUsage(model,usage);}
+  if(stop==="refusal") throw {code:"refused"};
+  if(!text.trim()) throw {code:"empty_completion"};
+  return {text,truncated:stop==="max_tokens"};
+}
+/* Tool loop (not streamed): Claude calls the page's tools, the page answers, until Claude writes its reply. */
+async function callClaudeTools(input,o){
+  const tier=MODELS[o.modelTier]?o.modelTier:"default";
+  const messages=await buildMessages(input,o.images);
+  const tools=o.tools.map(x=>({name:x.name,description:x.description,input_schema:x.input_schema}));
+  const ROUNDS=8; let calls=0;
+  for(let round=0;round<ROUNDS;round++){
+    const last=round===ROUNDS-1;
+    const res=await apiPost({model:MODELS[tier],max_tokens:o.maxTokens||MAX_OUT[tier],messages,tools,tool_choice:{type:last?"none":"auto"}},o.signal);
+    let j;
+    try{j=await res.json();}catch(e){throw (e&&e.name==="AbortError")?{code:"cancelled"}:{code:"network"};}
+    const content=arr(j&&j.content);
+    recordUsage(MODELS[tier],j&&j.usage);
+    if(j&&j.stop_reason==="tool_use"&&!last){
+      messages.push({role:"assistant",content});
+      const results=content.filter(b=>b.type==="tool_use").map(b=>{
+        calls++;
+        const tool=o.tools.find(x=>x.name===b.name);
+        try{
+          if(!tool) throw new Error("unknown tool "+b.name);
+          return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(tool.execute(b.input||{}))};
+        }catch(err){return {type:"tool_result",tool_use_id:b.id,content:"Error: "+String(err&&err.message||err),is_error:true};}
+      });
+      messages.push({role:"user",content:results});
+      continue;
+    }
+    if(j&&j.stop_reason==="refusal") throw {code:"refused"};
+    const text=content.filter(b=>b.type==="text").map(b=>b.text).join("");
+    if(!text.trim()) throw {code:"empty_completion"};
+    return {text,truncated:j.stop_reason==="max_tokens",toolCalls:calls};
+  }
+  throw {code:"upstream_error"};
+}
+/* Inside $...$, a single backslash (\frac) would be read by JSON as an escape (\f = form feed): double it. */
+function fixLatexEscapes(t){
+  return t.replace(/\$[^$\n]*\$/g,m=>m.replace(/\\\\/g,"\u0000").replace(/\\/g,"\\\\").replace(/\u0000/g,"\\\\"));
+}
+/* Reads the JSON value in a reply: whole reply, else a fenced block, else first { or [ to last } or ]. */
+function parseJSON(t){
+  t=String(t||"").trim();
+  const tryAll=x=>{
+    for(const c of [fixLatexEscapes(x),x]){try{return JSON.parse(c);}catch(e){}}
+    return undefined;
+  };
+  let v=tryAll(t); if(v!==undefined) return v;
+  const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if(f){v=tryAll(f[1]); if(v!==undefined) return v;}
+  const a=t.search(/[\[{]/), b=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));
+  if(a>=0&&b>a){v=tryAll(t.slice(a,b+1)); if(v!==undefined) return v;}
+  return undefined;
+}
+async function callJSON(input,o){
+  o=o||{};
+  const r=o.tools&&o.tools.length?await callClaudeTools(input,o):await callClaude(input,o);
+  if(o.meta) o.meta.toolCalls=r.toolCalls||0;
+  const v=parseJSON(r.text);
+  if(v===undefined) throw {code:"invalid_json",text:r.text};
+  return v;
+}
+const AI=Object.assign((input,o)=>callClaude(input,o),{json:(input,o)=>callJSON(input,o)});
+const aiReady=Promise.resolve(AI);
+function errText(e){
+  const c=e&&e.code;
+  switch(c){
+    case "nothing": return e.message?t("nothingFound")+" "+e.message:t("nothingFound");
+    case "rate_limited": return t("errRate");
+    case "image_rejected": return t("errImage");
+    case "refused": return t("errRefused");
+    case "no_key": return t("errNoKey");
+    case "bad_key": return t("errBadKey");
+    case "no_workspace": return t("errWorkspace");
+    case "no_credit": return t("errCredit");
+    case "network": return t("errNetwork");
+    case "overloaded": return t("errBusy");
+    default: return t("errGeneric");
+  }
+}
+const screenCtls=new Set();
+function newCtl(){const c=new AbortController();screenCtls.add(c);return c;}
+function opts(o){const r={};for(const k in o){if(o[k]!=null) r[k]=o[k];}return r;}
+
+/* ---------- prompts ---------- */
+function langDesc(code){const l=LANGS.find(x=>x.code===code)||LANGS[0];return l.en+" ("+l.native+")";}
+function gradeDesc(g){return g?"grade "+g+" (כיתה "+HE_GRADES[g-1]+") in an Israeli school":"an Israeli school class (grade unknown: infer it from the content)";}
+function levelNum(){const v=settings.hebrew;return v==null?1:Math.max(0,Math.min(3,Number(v)||0));}
+const LEVEL_DESC=[
+  "cannot read Hebrew letters yet",
+  "reads Hebrew slowly, letter by letter",
+  "can read Hebrew but understands little of it",
+  "manages in everyday Hebrew but still has gaps in grammar and vocabulary"
+];
+const TRANSLIT_STYLE="Transliteration style for French speakers: ch for ש, kh for ח and כ, ou for the u sound, é for the e sound, ts for צ, and no silent letters (for example shalom is written chalom, mekhane is written mékhané, toda raba stays toda raba). Never use IPA.";
+function readingAid(){
+  const lv=levelNum();
+  return [
+    " The student cannot read Hebrew letters yet: every Hebrew word or sentence you write must be followed by its transliteration in Latin letters in parentheses, and you may point out the sound of a letter when it helps. "+TRANSLIT_STYLE,
+    " The student reads slowly: add the transliteration in parentheses after each new Hebrew word you write. "+TRANSLIT_STYLE,
+    " The student can read Hebrew: give a transliteration only for words that are new, rare or hard to read. "+TRANSLIT_STYLE,
+    " The student manages in everyday Hebrew: no transliteration unless a word is rare or its pronunciation is surprising. You may use the short Hebrew terms the teacher uses in class, translated the first time."
+  ][lv];
+}
+function persona(grade,lang,origin){
+  return "You are a warm, patient Hebrew teacher who acts as the interpreter and tutor of a children's ulpan (Hebrew course). Your student recently made aliyah to Israel and is in "+gradeDesc(grade)+". Their ulpan teacher speaks only Hebrew, so the student relies on you to understand what was said, what is written on the board and what is on the worksheets. The student's own language is "+langDesc(lang)+"; the student "+LEVEL_DESC[levelNum()]+"."+
+    " Write every explanation in "+langDesc(lang)+", in short sentences with simple words suited to the student's age. Teach, do not only translate: explain the why of the grammar (gender, number, roots, verb forms, prefixes, prepositions, word order) with a simple memory aid when it helps, and compare with the student's language only when the comparison really helps. Never invent Hebrew: if you are unsure of a form, say so. Give Hebrew exactly as an Israeli teacher would write it. The student is a child: keep every answer kind, age-appropriate and about learning Hebrew and school. If asked about anything unrelated, gently decline and bring the student back to the lesson. Never ask for personal information."+readingAid();
+}
+function translitSpec(){
+  return levelNum()<=2
+    ? "the transliteration in Latin letters of the whole \"hebrew\" text, line by line, so the student can read it aloud ("+TRANSLIT_STYLE+")"
+    : "\"\" (the student reads Hebrew well)";
+}
+function sourceText(kind,typed,withImages){
+  const page=kind==="lesson"
+    ?"a lesson page from the student's ulpan or Hebrew class: text written on the board, notebook notes, textbook explanations, a dialogue, a vocabulary list, a conjugation table or a short reading text"
+    :kind==="check"
+    ?"the student's own handwritten work on Hebrew exercises from their ulpan or Hebrew class, and possibly the page with the exercise statements"
+    :"a page from the student's ulpan or Hebrew class: a worksheet, notebook page or textbook page with exercises";
+  if(withImages) return "The attached photo(s) show "+page+(kind==="ex"?". The questions may be printed or handwritten.":".")+
+    (typed?"\nThe student also typed this text from the page:\n\"\"\"\n"+typed+"\n\"\"\"":"");
+  return "Below is the text of "+page+", typed or pasted by the student. It may contain typos.\n\"\"\"\n"+typed+"\n\"\"\"";
+}
+const JSON_NOTE="Write Hebrew as plain UTF-8 text. Inside JSON strings, escape any double quote with a backslash, and use \\n for a line break. Never use Markdown.";
+function promptScan(typed,withImages){
+  const L=langDesc(settings.lang);
+  return persona(settings.grade,settings.lang,settings.origin)+`
+
+${sourceText("ex",typed,withImages)}
+
+Your task: read the page and list the exercises on it so the student understands what is asked. Do NOT solve them yet.
+- "items": one entry per exercise, in page order, at most 10.
+  - "label": the exercise number or letter as written; if there is none, number them 1, 2, 3.
+  - "hebrew": the Hebrew text of the exercise, copied exactly (instruction, sentences, word lists, gaps shown as ___), keeping each sub-question (א, ב, ג… or 1, 2, 3) on its own line. Keep vowel points if they are printed.
+  - "translit": ${translitSpec()}.
+  - "translation": a faithful translation into ${L}, line by line, keeping the labels and showing each gap as ___. Translate the instruction too (for example "Complete the sentences"). Do not explain or solve here.
+  - "figure": if the exercise depends on a picture, a table or a model given on the page (such as a sample sentence after "דוגמה"), copy or describe it in ${L}; otherwise "".
+- Ignore answers the student may already have written.
+- "topic": the topic of the page in ${L}, in a few words (for example "Present tense of verbs", "Family words", "Reading the letters ש and ס").
+- "vocabulary": up to 10 Hebrew words, expressions or instruction words from this page that the student must learn (for example "השלימו", "בחרו", "תרגמו"), each with "he" (without vowel points), "nikud" (with vowel points only if you are certain, otherwise ""), "translit" and "meaning" (in ${L}; for a noun add its gender m./f., for a verb give the infinitive).
+- If the content is not Hebrew schoolwork or cannot be read, return "items": [] and explain why in "problem", in ${L}.
+${JSON_NOTE}
+
+Reply with only this JSON object:
+{"topic":"","problem":"","items":[{"label":"","hebrew":"","translit":"","translation":"","figure":""}],"vocabulary":[{"he":"","nikud":"","translit":"","meaning":""}]}`;
+}
+function promptLesson(typed,withImages){
+  const L=langDesc(settings.lang);
+  return persona(settings.grade,settings.lang,settings.origin)+`
+
+${sourceText("lesson",typed,withImages)}
+
+Help the student understand this lesson as if you were the teacher who could speak to them in ${L}.
+- "title": the subject of the lesson in ${L}; "title_hebrew": the title in Hebrew as on the page, or "".
+- "key_ideas": 2 to 5 things to remember (a grammar rule, a pattern, a group of words, a spelling or pronunciation point), each one short sentence in simple words.
+- "translation": a faithful translation of the page in reading order, as entries {"hebrew": a line or short paragraph exactly as printed, "translit": ${translitSpec()}, "translation": its translation into ${L}}. At most 14 entries; merge very short lines. For a table or a list, one entry per row.
+- "example": one worked example taken from the page if possible (a sentence, a verb form, a short dialogue line), analysed word by word: {"statement": the example in Hebrew followed by its translation in ${L}, "steps": 2 to 6 steps, each with "title", "explain" (1 to 3 short sentences about what each part is and why it has this form) and "hebrew" (the Hebrew word or form this step is about), "answer": what to remember from this example, in ${L}}.
+- "check_questions": 2 or 3 short questions to check understanding, each with its "answer", in ${L}.
+- "vocabulary": up to 10 Hebrew words from this lesson that the student must learn, each with "he", "nikud", "translit" and "meaning" (in ${L}; gender m./f. for nouns, infinitive for verbs).
+- If the content is not a Hebrew lesson or cannot be read, leave the lists empty and explain why in "problem", in ${L}.
+Double-check every Hebrew form you write.
+${JSON_NOTE}
+
+Reply with only this JSON object:
+{"title":"","title_hebrew":"","problem":"","key_ideas":[""],"translation":[{"hebrew":"","translit":"","translation":""}],"example":{"statement":"","steps":[{"title":"","explain":"","hebrew":""}],"answer":""},"check_questions":[{"question":"","answer":""}],"vocabulary":[{"he":"","nikud":"","translit":"","meaning":""}]}`;
+}
+function stepsText(steps){return arr(steps).map((s,i)=>(i+1)+". "+s.title+" — "+s.explain+(s.math?" ["+s.math+"]":"")).join("\n");}
+function redoText(r){
+  const map={calc:"a form or a spelling is wrong",read:"the exercise was misread",unclear:"the explanation is not clear",other:"something else is wrong"};
+  const reasons=arr(r.reasons).map(x=>map[x]||x).join("; ")||"no reason given";
+  const prev=r.previous;
+  return "\nThe student flagged the previous explanation of this exercise. What they said: "+reasons+(r.comment?". Their comment: \""+r.comment+"\"":"")+".\n"+
+    (prev?"Previous explanation (find what was wrong and do not repeat it):\n"+stepsText(prev.steps)+"\nPrevious answer: "+prev.answer+"\n":"")+
+    "Re-read the exercise very carefully, check every Hebrew form, and write a new explanation that is correct and clearer, with smaller steps.\n";
+}
+function promptSolve(e,it,withImages,redo){
+  const L=langDesc(e.lang);
+  return persona(e.grade,e.lang,e.origin)+`
+${withImages?"\nThe photo(s) of the page are attached. Work only on exercise "+it.label+"; use the photo to read any picture, table or model sentence. If the photos also show the student's own handwritten work, ignore it.\n":""}
+Exercise ${it.label}, Hebrew original${it.edited?" (checked and corrected by the student)":""}:
+${it.hebrew||"(not visible: use the translation)"}
+
+Translation:
+${it.translation}
+${it.figure?"\nPicture, table or model on the page: "+it.figure+"\n":""}${redo?redoText(redo):""}
+Teach the student how to reach the answer; do not just give it. The answer must be correct, natural Hebrew as taught at school.
+- "goal": in one or two sentences, what the exercise asks, in simple words.
+- "given": the useful words or information the student needs for this exercise (new words with their meaning and pronunciation, the model sentence, the form to use), as short items.
+- "method": {"name": the grammar rule or skill used, in ${L}; "hebrew": its name in Hebrew as the teacher says it, or ""}.
+- "steps": 2 to 7 steps, in order. Each step has "title" (a few words), "explain" (1 to 3 short sentences saying what we do and why: who is speaking, masculine or feminine, singular or plural, which verb form, which preposition) and "hebrew" (the Hebrew word, form or phrase built in this step; "" if none). If the exercise has parts (א, ב, ג…), go through them in order and start each step title with the part's letter.
+- "answer": the final answer explained in ${L}, for every part, with the Hebrew words and their meaning.
+- "answer_hebrew": exactly what the student should write in the notebook, in Hebrew, for every part (the completed sentences, the chosen words, the translation), one part per line.
+- "check": one quick way to verify the answer (for example reading the sentence aloud, or checking the gender and number agreement).
+- "watch_out": one common mistake to avoid on this kind of exercise.
+If the exercise has several acceptable answers, give the most natural one and mention the alternative in "check". If the exercise is ambiguous or incomplete, say so in "goal" and answer the most likely reading.
+${JSON_NOTE}
+
+Reply with only this JSON object:
+{"goal":"","given":[""],"method":{"name":"","hebrew":""},"steps":[{"title":"","explain":"","hebrew":""}],"answer":"","answer_hebrew":"","check":"","watch_out":""}`;
+}
+function promptRetranslate(e,it,he){
+  const L=langDesc(e.lang);
+  return `You translate Hebrew school exercises into ${L} for a child who has just moved to Israel.
+The student corrected the Hebrew text of exercise ${it.label} because the photo had been misread.
+Corrected Hebrew text:
+"""
+${he}
+"""
+Translate it faithfully into ${L}, line by line, keeping the labels (א, ב, ג…) and showing each gap as ___. Do not explain or solve.
+Also give the transliteration in Latin letters of the whole Hebrew text, line by line (${TRANSLIT_STYLE}).
+${JSON_NOTE}
+
+Reply with only this JSON object: {"translation":"","translit":""}`;
+}
+function subjectText(ctx){
+  return ctx.kind==="lesson"
+    ? "a lesson titled \""+ctx.title+"\".\nLesson text (Hebrew):\n"+ctx.hebrew+"\nTranslation:\n"+ctx.translation+"\nWorked example: "+ctx.statement
+    : "this exercise.\nHebrew original:\n"+(ctx.hebrew||"(not visible)")+"\nTranslation:\n"+ctx.translation+(ctx.figure?"\nPicture, table or model: "+ctx.figure:"");
+}
+function promptHelp(ctx,i){
+  const s=ctx.steps[i];
+  return persona(ctx.grade,ctx.lang,ctx.origin)+"\n\nThe student is working on "+subjectText(ctx)+"\n\nThe step-by-step explanation they are reading:\n"+stepsText(ctx.steps)+
+    "\n\nThey do not understand step "+(i+1)+" (\""+s.title+"\"). Explain only this step again, more simply: use a short memory aid, a comparison with their own language, or an easier example with two or three easy words (give their pronunciation), then come back to the exercise. 3 to 6 short sentences. Plain text, no title, no list.";
+}
+function attemptRules(ctx){
+  return persona(ctx.grade,ctx.lang,ctx.origin)+`
+
+The student is trying to solve ${subjectText(ctx)}
+
+They have not seen the solution. Reference solution, for you only (never reveal it and never give a Hebrew answer from it):
+${stepsText(ctx.steps)}
+Final answer: ${ctx.answer}
+
+The student writes ideas, one message at a time (they may write Hebrew words, a form, or just explain what they think). Reply to the latest one in ${langDesc(ctx.lang)}, in 2 to 4 short sentences:
+- say what is right in the idea, if anything;
+- if it is a good step, confirm it and invite the student to write the next step;
+- if it is wrong or unclear, give one small hint (a question, or the name of the rule) that points in the right direction.
+Never give the final answer, never write the Hebrew form the student has not found, and never write the next step for them. Plain text, no Markdown.`;
+}
+function copyRules(L){
+  return `Check the student's work like a kind teacher:
+- Read the handwriting carefully. Hebrew handwriting by a beginner can be hard to read: if a letter is ambiguous, say so instead of marking it wrong.
+- Check the meaning, the verb form, the gender and number agreement, the prepositions, the word order and the spelling (including the final letters ך ם ן ף ץ and similar-looking letters such as ד/ר, ב/כ, ו/ז, ה/ח). Vowel points are checked only if the exercise asks for them.
+- "status": "correct" if the answers are right (a different natural correct answer counts); "error" if there is at least one mistake; "incomplete" if the work stops before the end with no mistake so far; "unreadable" if you cannot read the work.
+- "where": where the FIRST mistake is, in words the student can find on the page (for example "sentence 2, the verb"), in ${L}; "" if there is no mistake.
+- "hint": one short question or nudge in ${L} that helps the student find and fix that mistake alone. Never give the corrected Hebrew or the final answer. If the work is correct, a tip on presentation or spelling, or "".
+- "good": one specific thing the student did well, in ${L}.`;
+}
+function promptCopyOne(ctx,sol){
+  const L=langDesc(ctx.lang);
+  return persona(ctx.grade,ctx.lang,ctx.origin)+`
+
+The student did this exercise in their notebook and photographed their work (attached).
+Exercise, Hebrew original:
+${ctx.hebrew||"(see the translation)"}
+Translation:
+${ctx.translation}
+${ctx.figure?"Picture, table or model: "+ctx.figure+"\n":""}
+Reference solution, for you only (never reveal it):
+${stepsText(sol.steps)}
+Final answer: ${sol.answer}
+${sol.answer_hebrew?"Expected Hebrew: "+sol.answer_hebrew+"\n":""}
+${copyRules(L)}
+${JSON_NOTE}
+
+Reply with only this JSON object: {"status":"","where":"","hint":"","good":""}`;
+}
+function promptCopyScan(typed,withImages){
+  const L=langDesc(settings.lang);
+  return persona(settings.grade,settings.lang,settings.origin)+`
+
+${sourceText("check",typed,withImages)}
+
+Find each exercise the student worked on (in page order, at most 8) and check the student's work, without giving the answers. First work out the correct answer to each exercise yourself, then compare with what the student wrote.
+For each exercise, one entry in "items":
+- "label": the exercise number as written, or 1, 2, 3.
+- "hebrew": the Hebrew statement exactly as printed, if it is visible on the photos; otherwise "".
+- "translation": a faithful translation of the statement into ${L}; if the statement is not visible, say in ${L} what the student was doing.
+- "status", "where", "hint", "good": as defined below.
+${copyRules(L)}
+- "topic": the topic of the exercises, in ${L}, in a few words.
+- "vocabulary": up to 6 Hebrew words from the statements that the student must learn, each with "he", "nikud", "translit" and "meaning" (in ${L}).
+- If you cannot find any student work, return "items": [] and explain why in "problem", in ${L}.
+${JSON_NOTE}
+
+Reply with only this JSON object:
+{"topic":"","problem":"","items":[{"label":"","hebrew":"","translation":"","status":"","where":"","hint":"","good":""}],"vocabulary":[{"he":"","nikud":"","translit":"","meaning":""}]}`;
+}
+function promptSimilar(ctx){
+  const L=langDesc(ctx.lang), m=ctx.method||{};
+  return persona(ctx.grade,ctx.lang,ctx.origin)+`
+
+The student has just studied this exercise${ctx.topic?" (topic: "+ctx.topic+")":""}.
+Hebrew original:
+${ctx.hebrew||"(not visible: use the translation)"}
+Translation:
+${ctx.translation}
+${ctx.figure?"Picture, table or model: "+ctx.figure+"\n":""}${m.name?"Rule: "+m.name+(m.hebrew?" ("+m.hebrew+")":"")+"\n":""}Explanation the student has just seen:
+${stepsText(ctx.steps)}
+Answer: ${ctx.answer}
+
+Write ONE twin exercise so the student can practise exactly the same thing:
+- Same grammar point or skill, same type of question and same instruction words as the original: the student must be able to solve it with the same steps as above.
+- Keep the structure of the original Hebrew text: same kind of sentence, same number of parts (א, ב, ג…). Change the words (names, nouns, verbs, objects) for easy, common ones, preferably words from the original page or very basic vocabulary.
+- Do not make it easier or harder, and do not switch to another topic.
+Before replying, check that the new exercise really uses the same rule, that the Hebrew is correct and that the answer is unambiguous.
+- "hebrew": the twin exercise in Hebrew.
+- "translation": its translation into ${L}.
+- "figure": ${ctx.figure?"a short description in "+L+" of the new picture, table or model":"\"\""}.
+- "answer": the correct answer explained in ${L}, with the Hebrew words and their meaning.
+- "answer_hebrew": exactly what the student should write, in Hebrew, one part per line.
+- "steps": the explanation, following the same steps as the original, each with "title", "explain" and "hebrew", in ${L}.
+${JSON_NOTE}
+
+Reply with only this JSON object:
+{"hebrew":"","translation":"","figure":"","answer":"","answer_hebrew":"","steps":[{"title":"","explain":"","hebrew":""}]}`;
+}
+function promptCheck(p,answer,lang){
+  return `You check a student's answer to a Hebrew exercise. Write the feedback in ${langDesc(lang)}, for a child, kindly.
+Exercise: ${p.hebrew||""}
+Translation: ${p.translation}${p.figure?"\nPicture, table or model: "+p.figure:""}
+Expected answer in Hebrew: ${p.answer_hebrew||p.answer}
+Explanation of the expected answer: ${p.answer}
+Student's answer: ${answer}
+Accept other natural correct answers, answers with or without vowel points, and either full or defective spelling (כתיב מלא or חסר). If the grammar is right but a final letter (ך ם ן ף ץ) or a similar-looking letter is wrong, count it as correct and mention the spelling point gently. If the student is wrong, do not reveal the correct answer: give a small hint that points to the rule instead.
+${JSON_NOTE}
+
+Reply with only this JSON object: {"correct":true,"feedback":"one or two short, encouraging sentences"}`;
+}
+function chatRules(ctx){
+  return persona(ctx.grade,ctx.lang,ctx.origin)+"\n\nYou are helping the student with "+subjectText(ctx)+
+    (ctx.steps&&ctx.steps.length?"\n\nExplanation steps already shown to the student:\n"+stepsText(ctx.steps):"")+
+    "\n\nAnswer the student's questions about it briefly (at most 6 short sentences), give the pronunciation of every Hebrew word you quote, and guide them to think rather than only giving results. If a question is not about Hebrew or school, kindly bring the conversation back to the lesson. Plain text, no Markdown.";
+}
+
+/* ---------- normalising Claude's JSON ---------- */
+function normVocab(v){return arr(v).map(w=>({he:str(w&&w.he),nikud:str(w&&w.nikud),translit:str(w&&w.translit),meaning:str(w&&w.meaning)})).filter(w=>w.he&&w.meaning).slice(0,12);}
+function normSteps(v){return arr(v).map(s=>({title:str(s&&s.title),explain:str(s&&s.explain),math:str(s&&(s.hebrew||s.math))})).filter(s=>s.title||s.explain||s.math).slice(0,10);}
+function normScan(r){
+  r=r||{};
+  return {topic:str(r.topic),grade_guess:str(r.grade_guess),problem:str(r.problem),
+    items:arr(r.items).map((it,i)=>({label:str(it&&it.label)||String(i+1),hebrew:str(it&&it.hebrew),translit:str(it&&it.translit),translation:str(it&&it.translation),figure:str(it&&it.figure)})).filter(it=>it.hebrew||it.translation).slice(0,12),
+    vocabulary:normVocab(r.vocabulary)};
+}
+function normLesson(r){
+  r=r||{}; const ex=r.example||{};
+  return {title:str(r.title),title_hebrew:str(r.title_hebrew),problem:str(r.problem),
+    key_ideas:arr(r.key_ideas).map(str).filter(Boolean).slice(0,6),
+    translation:arr(r.translation).map(p=>({hebrew:str(p&&p.hebrew),translit:str(p&&p.translit),translation:str(p&&p.translation)})).filter(p=>p.hebrew||p.translation).slice(0,16),
+    example:{statement:str(ex.statement),steps:normSteps(ex.steps),answer:str(ex.answer)},
+    check_questions:arr(r.check_questions).map(q=>({question:str(q&&q.question),answer:str(q&&q.answer)})).filter(q=>q.question).slice(0,4),
+    vocabulary:normVocab(r.vocabulary)};
+}
+function normSolve(r){
+  r=r||{}; const m=r.method;
+  return {goal:str(r.goal),given:arr(r.given).map(str).filter(Boolean),
+    method:{name:typeof m==="string"?m.trim():str(m&&m.name),hebrew:str(m&&m.hebrew)},
+    steps:normSteps(r.steps),answer:str(r.answer),answer_hebrew:str(r.answer_hebrew),check:str(r.check),watch_out:str(r.watch_out),
+    differences:arr(r.differences).map(str).filter(Boolean).slice(0,3)};
+}
+function normSimilar(r){r=r||{};return {hebrew:str(r.hebrew),translation:str(r.translation),figure:str(r.figure),answer:str(r.answer),answer_hebrew:str(r.answer_hebrew),steps:normSteps(r.steps)};}
+const STATUSES=["correct","error","incomplete","unreadable"];
+function normCopy(r){
+  r=r||{}; const s=str(r.status).toLowerCase();
+  return {status:STATUSES.indexOf(s)>=0?s:"unreadable",where:str(r.where),hint:str(r.hint),good:str(r.good)};
+}
+function normCopyScan(r){
+  r=r||{}; const items=[],checks={};
+  arr(r.items).slice(0,8).forEach((it,i)=>{
+    const x={label:str(it&&it.label)||String(i+1),hebrew:str(it&&it.hebrew),translation:str(it&&it.translation),figure:""};
+    if(!x.hebrew&&!x.translation&&!str(it&&it.status)) return;
+    checks[items.length]=normCopy(it); items.push(x);
+  });
+  return {topic:str(r.topic),grade_guess:"",problem:str(r.problem),items,checks,vocabulary:normVocab(r.vocabulary)};
+}
+
+/* ---------- entries & lexicon ---------- */
+const exampleCache={};
+function exampleEntry(){
+  const k=SAMPLE[settings.lang]?settings.lang:"en";
+  const key=k+"|"+settings.lang;
+  if(!exampleCache[key]){
+    const s=JSON.parse(JSON.stringify(SAMPLE[k]));
+    exampleCache[key]={id:"example",mode:"ex",date:Date.now(),lang:settings.lang,grade:5,origin:settings.origin||"",example:true,data:s.data,solved:s.solved,revealed:{},fb:{},copy:{}};
+  }
+  return exampleCache[key];
+}
+function getEntry(id){return id==="example"?exampleEntry():HIST.find(x=>x.id===id);}
+function saveEntry(e){if(e.id!=="example") saveHist();}
+function addVocab(v){
+  let added=0;
+  for(const w of arr(v)){
+    if(LEX.some(x=>x.he===w.he&&x.lang===settings.lang)) continue;
+    LEX.unshift({he:w.he,nikud:w.nikud,translit:w.translit,meaning:w.meaning,lang:settings.lang,added:Date.now()}); added++;
+  }
+  if(added) saveLex();
+  return added;
+}
+function makeCtx(e,it,sol){
+  return {kind:"ex",lang:e.lang,grade:e.grade,origin:e.origin||"",topic:(e.data&&e.data.topic)||"",hebrew:it.hebrew,translation:it.translation,figure:it.figure,
+    steps:sol?sol.steps:[],answer:sol?sol.answer:"",method:sol?sol.method:null};
+}
+
+/* ---------- dates & spaced repetition (Leitner boxes) ---------- */
+function dayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addDays(n,from){const d=from?new Date(from+"T12:00:00"):new Date();d.setDate(d.getDate()+n);return dayStr(d);}
+function daysUntil(ds){return Math.round((new Date(ds+"T12:00:00")-new Date(dayStr()+"T12:00:00"))/864e5);}
+function fmtLong(ds){try{return new Intl.DateTimeFormat(uiLang(),{weekday:"long",day:"numeric",month:"long"}).format(new Date(ds+"T12:00:00"));}catch(e){return ds||"";}}
+const BOX_DAYS=[0,1,2,4,8,16];
+function dueWords(){const td=dayStr();return LEX.filter(w=>!w.due||w.due<=td);}
+
+/* ---------- parent code ---------- */
+async function hashPin(pin,salt){
+  const s=salt+":"+pin;
+  try{
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){
+    let x=2166136261; for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0;}
+    return "f"+x.toString(16);
+  }
+}
+function pinRec(){const r=store.get(K.pin,null);return r&&r.hash?r:null;}
+async function setPin(pin){const salt=uid();store.set(K.pin,{salt,hash:await hashPin(pin,salt)});}
+async function checkPin(pin){const r=pinRec();if(!r) return false;return (await hashPin(pin,r.salt))===r.hash;}
+
+/* ---------- navigation ---------- */
+let stack=[{name:PROFILES.length?"home":"profiles",params:{}}];
+function go(name,params,replace){
+  if(replace) stack[stack.length-1]={name,params:params||{}}; else stack.push({name,params:params||{}});
+  render(); window.scrollTo(0,0);
+}
+function back(){if(stack.length>1) stack.pop(); render(); window.scrollTo(0,0);}
+function home(){stack=[{name:"home",params:{}}]; render(); window.scrollTo(0,0);}
+function render(){
+  stopSpeech();
+  for(const c of screenCtls) c.abort();
+  screenCtls.clear();
+  document.documentElement.lang=uiLang();
+  if(!PROFILES.length&&stack[stack.length-1].name!=="profiles") stack=[{name:"profiles",params:{}}];
+  const top=stack[stack.length-1];
+  if(top.name!=="parent") parentUnlocked=false;
+  renderBar(top);
+  const fn=SCREENS[top.name]||SCREENS.home;
+  $("#view").replaceChildren(fn(top.params||{}));
+}
+function renderBar(top){
+  $("#bar").replaceChildren(
+    stack.length>1
+      ? h("button",{class:"icon-btn",onclick:back,"aria-label":t("back"),title:t("back")},icon("back",22))
+      : h("span",{class:"brand-mark",lang:"he","aria-hidden":"true"},"א"),
+    h("button",{class:"brand",onclick:home},h("span",{class:"brand-name"},"Oulpan"),h("span",{class:"brand-he",lang:"he",dir:"rtl"},"אולפן")),
+    top.name!=="settings"
+      ? h("button",{class:"icon-btn",onclick:()=>go("settings"),"aria-label":t("settings"),title:t("settings")},icon("gear",22))
+      : h("span")
+  );
+}
+
+/* ---------- shared views ---------- */
+function workingView(imgUrl,label,onStop){
+  return h("div",{class:"working",role:"status","aria-live":"polite"},
+    imgUrl?h("div",{class:"scan"},h("img",{src:imgUrl,alt:""}),h("span",{class:"scan-line"})):h("div",{class:"pen grid-paper","aria-hidden":"true"},h("i"),h("i"),h("i")),
+    h("p",{class:"working-label"},label),
+    h("p",{class:"fine"},t("waitNote")),
+    onStop?h("button",{class:"btn btn-ghost",onclick:onStop},t("stop")):null);
+}
+function retryBox(msg,onRetry){
+  return h("div",{class:"block"},msg?h("p",{class:"alert",role:"alert"},msg):null,h("button",{class:"btn btn-primary btn-wide",onclick:onRetry},t("tryAgain")));
+}
+function trBlock(text,lang){return h("div",{class:"tr"},h("div",{class:"tr-head"},h("span",{class:"tr-label"},t("translation")),text?listenBtn(text,lang):null),h("p",{class:"tr-text"},mt(text)));}
+function figureBlock(text){return text?h("p",{class:"figure"},h("span",{class:"tr-label"},t("figure")),h("span",{},mt(text))):null;}
+function diffCard(list){
+  if(!list||!list.length) return null;
+  return h("section",{class:"israel"},h("span",{class:"tr-label"},t("diffTitle")),h("ul",{},list.map(d=>h("li",{},mt(d)))));
+}
+
+/* Photos of the page: thumbnails, then a full-screen viewer with zoom. */
+const photoURLs=new Map();
+function photoStrip(entryId){
+  const wrap=h("section",{class:"block",hidden:true});
+  photoDB.get(entryId).then(blobs=>{
+    if(!blobs||!blobs.length) return;
+    let urls=photoURLs.get(entryId);
+    if(!urls){urls=blobs.map(b=>URL.createObjectURL(b));photoURLs.set(entryId,urls);}
+    wrap.replaceChildren(
+      h("div",{class:"nb-head"},h("h2",{class:"sec-title"},t("yourPhoto")),h("span",{class:"fine"},t("photoHint"))),
+      h("div",{class:"photo-strip"},urls.map((u,i)=>h("button",{class:"photo-thumb",onclick:()=>openViewer(urls,i),"aria-label":t("yourPhoto")+" · "+t("pageOf",{i:i+1,n:urls.length})},h("img",{src:u,alt:""})))));
+    wrap.hidden=false;
+  });
+  return wrap;
+}
+function openViewer(urls,start){
+  let i=start||0,z=1;
+  const img=h("img",{alt:t("yourPhoto")});
+  const counter=h("span",{class:"viewer-count"});
+  const opener=document.activeElement;
+  function show(){img.src=urls[i];img.style.width=Math.round(z*100)+"%";counter.textContent=urls.length>1?t("pageOf",{i:i+1,n:urls.length}):"";}
+  function close(){ov.remove();document.removeEventListener("keydown",onKey);document.body.style.overflow="";if(opener&&opener.focus) opener.focus();}
+  function onKey(e){if(e.key==="Escape") close();}
+  const closeBtn=h("button",{class:"icon-btn",onclick:close,"aria-label":t("close"),title:t("close")},icon("x",22));
+  const ov=h("div",{class:"viewer",role:"dialog","aria-modal":"true","aria-label":t("yourPhoto")},
+    h("div",{class:"viewer-bar"},closeBtn,counter,
+      h("div",{class:"viewer-tools"},
+        urls.length>1?h("button",{class:"icon-btn",onclick:()=>{i=(i-1+urls.length)%urls.length;show();},"aria-label":t("prevPage"),title:t("prevPage")},icon("back",22)):null,
+        urls.length>1?h("button",{class:"icon-btn",onclick:()=>{i=(i+1)%urls.length;show();},"aria-label":t("nextPage"),title:t("nextPage")},icon("fwd",22)):null,
+        h("button",{class:"icon-btn",onclick:()=>{z=Math.max(1,z/1.5);show();},"aria-label":t("zoomOut"),title:t("zoomOut")},icon("zoomOut",22)),
+        h("button",{class:"icon-btn",onclick:()=>{z=Math.min(5,z*1.5);show();},"aria-label":t("zoomIn"),title:t("zoomIn")},icon("zoomIn",22)))),
+    h("div",{class:"viewer-scroll"},img));
+  document.addEventListener("keydown",onKey);
+  document.body.append(ov); document.body.style.overflow="hidden";
+  show(); closeBtn.focus();
+}
+
+function wordRow(w,o){
+  o=o||{};
+  let mean;
+  if(o.review){
+    mean=h("button",{class:"reveal-btn",onclick:()=>mean.replaceWith(h("p",{class:"word-mean"},w.meaning))},t("showAnswer"));
+  }else mean=h("p",{class:"word-mean"},w.meaning);
+  return h("li",{class:"word"+(o.onDelete?" has-del":"")},
+    h("div",{class:"word-text"},mean,w.translit?h("span",{class:"word-tr"},w.translit):null),
+    h("span",{class:"word-he",lang:"he",dir:"rtl"},w.nikud||w.he),
+    speakBtn(w.he)||h("span"),
+    o.onDelete?h("button",{class:"icon-btn sm",onclick:o.onDelete,"aria-label":t("del")+" "+w.he,title:t("del")},icon("x",18)):null);
+}
+function vocabSection(v){
+  return h("section",{class:"block"},h("h2",{class:"sec-title"},t("pageWords")),h("ul",{class:"words"},v.map(w=>wordRow(w))));
+}
+
+async function helpStep(ctx,i,box,btn){
+  const s=await aiReady;
+  const ctl=newCtl(); btn.disabled=true; box.hidden=false;
+  const p=h("p",{class:"help-text"},t("thinking"));
+  let said="";
+  box.replaceChildren(h("div",{class:"tr-head"},h("span",{class:"tr-label"},t("helpTitle")),listenBtn(()=>said,ctx.lang)),p);
+  try{
+    await s(promptHelp(ctx,i),{modelTier:tier("help"),signal:ctl.signal,onText:u=>{said=u.text;p.replaceChildren(mt(u.text));}});
+  }catch(e){
+    if(e&&e.code==="cancelled") box.hidden=true;
+    else p.replaceChildren(e&&e.text?mt(e.text):"",e&&e.text?" ":"",errText(e));
+  }finally{btn.disabled=false;}
+}
+
+function stepsView(steps,ctx){
+  const list=h("ol",{class:"steps"});
+  const ctrls=h("div",{class:"step-ctrls"});
+  let shown=0;
+  const nextBtn=h("button",{class:"btn btn-primary",onclick:()=>reveal(false)});
+  const allBtn=h("button",{class:"link-btn",onclick:()=>{while(shown<steps.length) reveal(true);}},t("showAll"));
+  function stepEl(st,i){
+    const help=h("div",{class:"help",hidden:true,"aria-live":"polite"});
+    let helpBtn=null;
+    if(ctx.help!==false) helpBtn=h("button",{class:"link-btn",onclick:()=>helpStep(ctx,i,help,helpBtn)},t("help"));
+    return h("li",{class:"step"},
+      h("span",{class:"step-n","aria-hidden":"true"},String(i+1)),
+      h("div",{class:"step-body"},
+        h("div",{class:"step-head"},st.title?h("h3",{class:"step-title"},mt(st.title)):h("span"),
+          listenBtn([st.title,st.explain,st.math].filter(Boolean).join(". "),ctx.lang)),
+        st.explain?h("p",{class:"step-explain"},mt(st.explain)):null,
+        st.math?h("div",{class:"math grid-paper he-line",lang:"he",dir:"rtl"},mt(st.math)):null,
+        helpBtn,help));
+  }
+  function reveal(quiet){
+    const i=shown, el=stepEl(steps[i],i);
+    list.append(el); shown++;
+    if(shown>=steps.length){ctrls.remove(); if(ctx.onAllShown) ctx.onAllShown();}
+    else nextBtn.textContent=t("nextStep")+" ("+(shown+1)+"/"+steps.length+")";
+    if(!quiet){
+      const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"});
+    }
+  }
+  ctrls.append(nextBtn,allBtn);
+  const wrap=h("div",{class:"block"},list,ctrls);
+  if(steps.length){
+    reveal(true);
+    if(ctx.all) while(shown<steps.length) reveal(true);
+  }else ctrls.remove();
+  return wrap;
+}
+
+function answerReveal(sol){
+  const wrap=h("div",{class:"block"});
+  const card=h("section",{class:"answer","aria-live":"polite"},
+    h("div",{class:"tr-head"},h("span",{class:"tr-label"},t("answer")),listenBtn(sol.answer)),
+    h("p",{class:"answer-main"},mt(sol.answer)),
+    sol.answer_hebrew?h("div",{class:"notebook"},
+      h("div",{class:"nb-head"},h("span",{class:"tr-label"},t("writeHe")),h("button",{class:"link-btn",onclick:()=>copyText(sol.answer_hebrew)},icon("copy",16),t("copy"))),
+      heBlock(sol.answer_hebrew)):null,
+    sol.check?h("div",{class:"check"},h("span",{class:"tr-label"},t("check")),h("p",{},mt(sol.check))):null,
+    sol.watch_out?h("div",{class:"watch"},h("span",{class:"tr-label"},t("watchOut")),h("p",{},mt(sol.watch_out))):null);
+  const btn=h("button",{class:"btn btn-wide",onclick:()=>btn.replaceWith(card)},icon("check"),t("showAnswer"));
+  wrap.append(btn);
+  wrap.promote=()=>btn.classList.add("btn-primary");
+  return wrap;
+}
+
+function askView(ctx,id,label){
+  const log=h("div",{class:"chat"});
+  const ta=h("textarea",{id:id,rows:"2",placeholder:t("askPh"),"aria-label":label});
+  const send=h("button",{class:"btn btn-primary",onclick:ask,"aria-label":t("send"),title:t("send")},icon("send"));
+  const turns=[];
+  async function ask(){
+    const q=ta.value.trim(); if(!q){ta.focus();return;}
+    const s=await aiReady;
+    ta.value="";
+    log.append(h("div",{class:"msg me"},h("p",{},q)));
+    const out=h("p",{},t("thinking"));
+    log.append(h("div",{class:"msg bot"},out));
+    turns.push({role:"user",content:q});
+    const ctl=newCtl(); send.disabled=true;
+    try{
+      const r=await s([{role:"user",content:chatRules(ctx)}].concat(turns.slice(-8)),{modelTier:tier("chat"),signal:ctl.signal,onText:u=>out.replaceChildren(mt(u.text))});
+      turns.push({role:"assistant",content:r.text});
+    }catch(e){
+      turns.pop();
+      if(!(e&&e.code==="cancelled")) out.replaceChildren(e&&e.text?mt(e.text):"",e&&e.text?" ":"",errText(e));
+    }finally{send.disabled=false;}
+  }
+  ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask();}});
+  return h("section",{class:"block"},h("h2",{class:"sec-title"},label),log,h("div",{class:"ask-row"},ta,send));
+}
+
+function similarCard(p,ctx){
+  const fb=h("p",{class:"feedback",hidden:true,role:"status"});
+  const inp=h("input",{type:"text",id:"practice-answer",placeholder:t("yourAnswer"),"aria-label":t("yourAnswer"),autocomplete:"off"});
+  const vbtn=h("button",{class:"btn btn-primary",onclick:verify},t("verify"));
+  const slot=h("div",{class:"block"});
+  const sbtn=h("button",{class:"link-btn",onclick:()=>{
+    sbtn.remove();
+    slot.append(stepsView(p.steps,{help:false,all:true}),h("section",{class:"answer"},h("span",{class:"tr-label"},t("answer")),h("p",{class:"answer-main"},mt(p.answer)),p.answer_hebrew?heBlock(p.answer_hebrew):null));
+  }},t("seeSolution"));
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter") verify();});
+  async function verify(){
+    const v=inp.value.trim(); if(!v){inp.focus();return;}
+    const s=await aiReady;
+    fb.hidden=false; fb.className="feedback"; fb.textContent=t("thinking"); vbtn.disabled=true;
+    try{
+      const r=await s.json(promptCheck(p,v,ctx.lang),{modelTier:tier("check")});
+      const ok=!!(r&&(r.correct===true||r.correct==="true"));
+      fb.className="feedback "+(ok?"ok":"no");
+      fb.replaceChildren(h("strong",{},ok?t("right"):t("notYet")),r&&r.feedback?" ":"",mt(str(r&&r.feedback)));
+    }catch(e){fb.textContent=errText(e);}
+    finally{vbtn.disabled=false;}
+  }
+  return h("div",{class:"practice-card"},
+    h("span",{class:"tr-label"},t("practiceTitle")),
+    p.hebrew?heBlock(p.hebrew):null,
+    h("p",{class:"tr-text"},mt(p.translation)),
+    figureBlock(p.figure),
+    h("div",{class:"field"},inp,vbtn),fb,sbtn,slot);
+}
+function practiceView(ctx){
+  const slot=h("div",{class:"block"});
+  const btn=h("button",{class:"btn btn-wide",onclick:gen},icon("pencil"),t("practice"));
+  async function gen(){
+    const s=await aiReady;
+    const ctl=newCtl(); btn.disabled=true;
+    slot.replaceChildren(workingView(null,t("thinking"),()=>ctl.abort()));
+    try{
+      const p=normSimilar(await s.json(promptSimilar(ctx),{modelTier:tier("similar"),signal:ctl.signal}));
+      if(!p.hebrew&&!p.translation) throw {code:"empty"};
+      slot.replaceChildren(similarCard(p,ctx));
+    }catch(e){
+      slot.replaceChildren(e&&e.code==="cancelled"?"":h("p",{class:"alert",role:"alert"},errText(e)));
+    }finally{btn.disabled=false;}
+  }
+  return h("section",{class:"block"},btn,slot);
+}
+
+/* Was this explanation useful? A "no" can ask for a new, more careful explanation. */
+function feedbackView(e,idx,it,onRedo){
+  const votes=ens(e,"fb");
+  const box=h("section",{class:"fb-box","aria-live":"polite"});
+  function record(vote,reasons,comment){
+    votes[idx]=vote; saveEntry(e);
+    if(e.id!=="example"){FB.unshift({date:Date.now(),entry:e.id,idx,label:it.label,topic:e.data.topic||"",vote,reasons,comment});saveFB();}
+  }
+  function thanks(){box.replaceChildren(h("p",{class:"notice"},icon("check",18),t("fbThanks")));}
+  function askVote(){
+    box.replaceChildren(
+      h("span",{class:"fb-q"},t("fbQ")),
+      h("div",{class:"fb-row"},
+        h("button",{class:"btn",onclick:()=>{record("up",[],"");thanks();}},icon("thumbUp",18),t("fbYes")),
+        h("button",{class:"btn",onclick:openDown},icon("thumbDown",18),t("fbNo"))));
+  }
+  function openDown(){
+    const picked=new Set();
+    const chips=[["calc","fbCalc"],["read","fbRead"],["unclear","fbUnclear"],["other","fbOther"]].map(([k,lbl])=>{
+      const b=h("button",{class:"chip-btn","aria-pressed":"false",onclick:()=>{
+        if(picked.has(k)) picked.delete(k); else picked.add(k);
+        b.setAttribute("aria-pressed",String(picked.has(k)));
+      }},t(lbl));
+      return b;
+    });
+    const ta=h("textarea",{id:"fb-"+e.id+"-"+idx,rows:"2",placeholder:t("fbCommentPh"),"aria-label":t("fbCommentPh")});
+    box.replaceChildren(
+      h("span",{class:"fb-q"},t("fbWhat")),
+      h("div",{class:"chip-row"},chips),ta,
+      h("div",{class:"fb-row"},
+        h("button",{class:"btn",onclick:()=>{record("down",[...picked],ta.value.trim());thanks();}},t("fbSend")),
+        onRedo?h("button",{class:"btn btn-primary",onclick:()=>{const rs=[...picked],c=ta.value.trim();record("down",rs,c);onRedo(rs,c);}},t("redo")):null));
+  }
+  if(votes[idx]) thanks(); else askVote();
+  return box;
+}
+
+const STATUS_LABEL={correct:"stCorrect",error:"stError",incomplete:"stIncomplete",unreadable:"stUnreadable"};
+function statusPill(s){return h("span",{class:"pill pill-"+s},icon(s==="correct"?"check":s==="error"?"bulb":"pencil",16),t(STATUS_LABEL[s]||"stUnreadable"));}
+function copyResult(r){
+  return h("div",{class:"copy-res"},
+    statusPill(r.status),
+    r.where?h("div",{class:"res-row"},h("span",{class:"tr-label"},t("where")),h("p",{},mt(r.where))):null,
+    r.hint?h("div",{class:"res-row res-hint"},h("span",{class:"tr-label"},t("hintLabel")),h("p",{},mt(r.hint))):null,
+    r.good?h("div",{class:"res-row res-good"},h("span",{class:"tr-label"},t("good")),h("p",{},mt(r.good))):null);
+}
+/* Check my work, for one exercise: Claude finds the first mistake without giving the answer. */
+function copyCheckView(e,idx,ctx,sol,onResult){
+  const copies=ens(e,"copy");
+  const out=h("div",{class:"block","aria-live":"polite"});
+  const label=h("span",{},t(copies[idx]?"copyAgain":"copyBtn"));
+  const input=h("input",{type:"file",accept:"image/*",multiple:true,id:"copy-"+e.id+"-"+idx,"aria-label":t("copyBtn"),onchange:pick});
+  const btn=h("label",{class:"btn file-btn btn-wide"},icon("camera"),label,input);
+  async function pick(ev){
+    const files=Array.from(ev.target.files||[]).slice(0,3); ev.target.value="";
+    if(!files.length) return;
+    const imgs=[]; let failed=0;
+    for(const f of files){try{const r=await prepImage(f,{crop:true}); if(r) imgs.push(r);}catch(_){failed++;}}
+    if(!imgs.length){if(failed) out.replaceChildren(h("p",{class:"alert",role:"alert"},t("errImage")));return;}
+    const s=await aiReady, ctl=newCtl();
+    input.disabled=true; btn.classList.add("is-disabled");
+    out.replaceChildren(workingView(imgs[0].thumb,t("checking"),()=>ctl.abort()));
+    try{
+      const r=normCopy(await s.json(promptCopyOne(ctx,sol),{images:imgs.map(p=>p.blob),signal:ctl.signal,modelTier:tier("copy")}));
+      copies[idx]=r; saveEntry(e);
+      out.replaceChildren(copyResult(r));
+      label.textContent=t("copyAgain");
+      if(onResult) onResult(r);
+    }catch(err){out.replaceChildren(err&&err.code==="cancelled"?"":h("p",{class:"alert",role:"alert"},errText(err)));}
+    finally{input.disabled=false;btn.classList.remove("is-disabled");}
+  }
+  if(copies[idx]) out.append(copyResult(copies[idx]));
+  return h("section",{class:"copy-box"},
+    h("h2",{class:"sec-title"},icon("copyCheck",16)," ",t("copyTitle")),
+    h("p",{class:"fine"},t("copySub")),
+    btn,out);
+}
+
+/* Hints first: the student tries, then gets the notion, then the first step, then the full solution. */
+function coachView(e,idx,ctx,sol){
+  const guided=PARENT.helpMode==="guided";
+  let attempts=0,hints=0;
+  const turns=[];
+  const log=h("div",{class:"chat"});
+  const ta=h("textarea",{id:"try-"+e.id+"-"+idx,rows:"2",placeholder:t("tryPh"),"aria-label":t("tryQ")});
+  const tryBtn=h("button",{class:"btn btn-primary",onclick:tryIdea},t("tryCheck"));
+  const hintBox=h("div",{class:"block"});
+  const first=sol.steps[0]||{};
+  const b1=h("button",{class:"btn btn-wide hint-btn",onclick:open1},icon("bulb"),t("hint1"));
+  const b2=h("button",{class:"btn btn-wide hint-btn",onclick:open2},icon("bulb"),t("hint2"));
+  function open1(){
+    if(!b1.isConnected) return;
+    b1.remove(); hints=Math.max(hints,1);
+    hintBox.append(h("div",{class:"hint-card"},
+      h("div",{class:"tr-head"},h("span",{class:"tr-label"},t("hint1")),listenBtn(sol.method.name||sol.goal,ctx.lang)),
+      h("p",{class:"method-name"},mt(sol.method.name||sol.goal)),
+      sol.method.hebrew?h("p",{class:"method-he",lang:"he",dir:"rtl"},sol.method.hebrew):null));
+    sync();
+  }
+  function open2(){
+    open1(); b2.remove(); hints=2;
+    hintBox.append(h("div",{class:"hint-card"},
+      h("div",{class:"tr-head"},h("span",{class:"tr-label"},t("hint2")),listenBtn([first.title,first.explain,first.math].filter(Boolean).join(". "),ctx.lang)),
+      first.title?h("p",{class:"step-title"},mt(first.title)):null,
+      first.explain?h("p",{},mt(first.explain)):null,
+      first.math?h("div",{class:"math grid-paper he-line",lang:"he",dir:"rtl"},mt(first.math)):null));
+    sync();
+  }
+  const lockNote=h("p",{class:"fine"},t("lockedSolution"));
+  const fullBtn=h("button",{class:"btn btn-wide"},icon("arrow"),t("fullSolution"));
+  function unlocked(){return !guided||attempts>0||hints>=2||!!ens(e,"copy")[idx];}
+  function sync(){const u=unlocked();fullBtn.disabled=!u;lockNote.hidden=u;}
+  async function tryIdea(){
+    const v=ta.value.trim(); if(!v){ta.focus();return;}
+    const s=await aiReady;
+    ta.value="";
+    log.append(h("div",{class:"msg me"},h("p",{},v)));
+    const out=h("p",{},t("thinking"));
+    log.append(h("div",{class:"msg bot"},out));
+    turns.push({role:"user",content:v});
+    const ctl=newCtl(); tryBtn.disabled=true;
+    try{
+      const r=await s([{role:"user",content:attemptRules(ctx)}].concat(turns.slice(-8)),{modelTier:tier("hint"),signal:ctl.signal,onText:u=>out.replaceChildren(mt(u.text))});
+      turns.push({role:"assistant",content:r.text});
+      attempts++; sync();
+    }catch(err){
+      turns.pop();
+      if(!(err&&err.code==="cancelled")) out.replaceChildren(err&&err.text?mt(err.text):"",err&&err.text?" ":"",errText(err));
+    }finally{tryBtn.disabled=false;}
+  }
+  ta.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();tryIdea();}});
+  sync();
+  const root=h("section",{class:"coach"},
+    h("h2",{class:"coach-title"},t("tryTitle")),
+    h("p",{class:"tr-text"},t("tryQ")),
+    log,h("div",{class:"ask-row"},ta,tryBtn),
+    hintBox,b1,b2);
+  return {root,sync,fullBtn,lockNote};
+}
+
+/* ---------- screens ---------- */
+function settingsStrip(){
+  const p=PROFILES.find(x=>x.id===activeId)||{name:""}, g=settings.grade, lv=levelNum();
+  return h("div",{},
+    h("button",{class:"strip",onclick:()=>go("settings"),"aria-label":t("settings")},
+      h("span",{class:"chip"},p.name||t("profileUnnamed")),
+      h("span",{class:"chip"},t("lv"+lv)),
+      h("span",{class:"chip"+(g?"":" chip-attn")},g?[h("span",{class:"he-inline",lang:"he",dir:"rtl"},"כיתה "+HE_GRADES[g-1])," · "+gradeLocal(g)]:t("chooseGrade")),
+      h("span",{class:"strip-edit"},t("edit"))),
+    h("button",{class:"link-btn",onclick:()=>go("profiles")},t("profileSwitch")));
+}
+function tile(kind){
+  const due=dueWords().length;
+  const c={
+    ex:{he:"תרגיל",ico:"pencil",title:t("tileEx"),sub:t("tileExSub"),cls:"tile",on:()=>go("capture",{mode:"ex"})},
+    check:{he:"בדיקה",ico:"copyCheck",title:t("tileCheck"),sub:t("tileCheckSub"),cls:"tile",on:()=>go("capture",{mode:"check"})},
+    lesson:{he:"שיעור",ico:"camera",title:t("tileLesson"),sub:t("tileLessonSub"),cls:"tile tile-main grid-paper",on:()=>go("capture",{mode:"lesson"})},
+    exam:{he:"מבחן",ico:"calendar",title:t("tileExam"),sub:t("tileExamSub"),cls:"tile",on:()=>go("examNew")},
+    lex:{he:"מילון",ico:"words",title:t("tileLex"),sub:due?t("tileLexDue",{n:due}):t("tileLexSub",{n:LEX.length}),cls:"tile"+(due?" tile-due":""),on:()=>go("lexicon")}
+  }[kind];
+  return h("button",{class:c.cls,onclick:c.on},
+    h("span",{class:"tile-ico"},icon(c.ico,kind==="lesson"?26:22)),
+    h("span",{class:"tile-he",lang:"he",dir:"rtl","aria-hidden":"true"},c.he),
+    h("span",{class:"tile-title"},c.title),
+    h("span",{class:"tile-sub"},c.sub));
+}
+const MODE_SCREEN={ex:"exercises",lesson:"lesson",check:"check",exam:"exam"};
+const MODE_NAME={ex:"modeEx",lesson:"modeLesson",check:"modeCheck",exam:"modeExam"};
+const MODE_ICON={ex:"pencil",lesson:"book",check:"copyCheck",exam:"calendar"};
+function entryName(e){const d=e.data||{};return ((e.mode==="lesson"||e.mode==="exam")?d.title:d.topic)||t(MODE_NAME[e.mode]||"modeEx");}
+function screenHome(){
+  const ex=exampleEntry();
+  const first=ex.data.items[0].hebrew.split("\n")[0];
+  return h("div",{class:"screen"},
+    h("section",{},
+      h("h1",{class:"today"},t("today")),
+      h("p",{class:"today-he",lang:"he",dir:"rtl"},"מה לומדים היום?"),
+      settingsStrip()),
+    getKey()?null:h("button",{class:"setup",onclick:()=>go("parent")},
+      h("span",{class:"tr-label"},t("setupTitle")),
+      h("span",{},t("setupText")),
+      h("span",{class:"example-cta"},t("setupCta"),icon("arrow",18))),
+    h("div",{class:"tiles"},tile("lesson"),tile("ex"),tile("check"),tile("lex")),
+    installEvt?h("button",{class:"btn btn-ghost btn-wide",onclick:async()=>{
+      const ev=installEvt; installEvt=null;
+      try{await ev.prompt();}catch(e){}
+      render();
+    }},icon("download"),t("install")):null,
+    h("button",{class:"example",onclick:()=>go("exercises",{id:"example"})},
+      h("span",{class:"badge"},t("exampleBadge")),
+      h("span",{class:"example-he",lang:"he",dir:"rtl"},mt(first)),
+      h("span",{class:"example-cta"},t("exampleTitle"),icon("arrow",18))),
+    HIST.length?h("section",{class:"block"},
+      h("h2",{class:"sec-title"},t("recent")),
+      h("ul",{class:"recent-list"},HIST.map(e=>{
+        const d=e.data||{}, mode=MODE_SCREEN[e.mode]?e.mode:"ex";
+        const meta=mode==="exam"?t("modeExam")+" · "+fmtLong(d.date)
+          :(mode==="lesson"?t("modeLesson"):mode==="check"?t("modeCheck")+" · "+t("exFound",{n:arr(d.items).length}):t("exFound",{n:arr(d.items).length}))+" · "+fmtDate(e.date);
+        return h("li",{},h("button",{class:"recent-row",onclick:()=>go(MODE_SCREEN[mode],{id:e.id})},
+          h("span",{class:"recent-ico"},icon(MODE_ICON[mode],18)),
+          h("span",{class:"recent-main"},h("span",{class:"recent-title"},entryName(e)),h("span",{class:"recent-meta"},meta)),
+          icon("arrow",18)));
+      }))):null,
+    h("p",{class:"fine"},t("aiNote")));
+}
+
+function radioGroup(label,items,current,onPick,cls){
+  const g=h("div",{class:cls||"choices",role:"radiogroup","aria-label":label});
+  for(const it of items){
+    g.append(h("button",{class:"choice"+(it.cls?" "+it.cls:""),role:"radio","aria-checked":String(it.v===current),"data-v":String(it.v),onclick:()=>{
+      onPick(it.v); for(const b of g.children) b.setAttribute("aria-checked",String(b.dataset.v===String(it.v)));
+    }},it.kids));
+  }
+  return g;
+}
+function screenSettings(){
+  let grade=settings.grade, hebrew=settings.hebrew==null?1:Number(settings.hebrew);
+  const grades=radioGroup(t("gradeQ"),HE_GRADES.map((g,i)=>({v:i+1,cls:"grade",kids:[h("span",{class:"grade-he",lang:"he"},g),h("span",{class:"choice-sub"},gradeLocal(i+1))]})),grade,v=>{grade=v;},"grades");
+  const hebLevels=radioGroup(t("hebLevelQ"),[0,1,2,3].map(n=>({v:n,kids:[h("span",{class:"choice-main"},t("heb"+n)),h("span",{class:"choice-sub"},t("heb"+n+"Sub"))]})),hebrew,v=>{hebrew=v;});
+  const p=PROFILES.find(x=>x.id===activeId);
+  return h("div",{class:"screen"},
+    h("h1",{class:"title"},t("settings")+(p&&p.name?" · "+p.name:"")),
+    h("section",{class:"block"},h("h2",{class:"sec-title"},t("hebLevelQ")),h("p",{class:"fine"},t("hebLevelHint")),hebLevels),
+    h("section",{class:"block"},h("h2",{class:"sec-title"},t("gradeQ")),h("p",{class:"fine"},t("gradeHint")),grades),
+    h("button",{class:"btn btn-primary btn-wide btn-big",onclick:()=>{
+      settings=Object.assign({},settings,{grade,hebrew}); store.set(K.set,settings); home();
+    }},t("save")),
+    h("button",{class:"link-btn",onclick:()=>go("profiles")},t("profileSwitch")),
+    h("button",{class:"parent-link",onclick:()=>go("parent")},
+      h("span",{class:"parent-ico"},icon("lock",18)),
+      h("span",{class:"recent-main"},h("span",{class:"recent-title"},t("parentSpace")),h("span",{class:"recent-meta"},t("parentSub"))),
+      icon("arrow",18)));
+}
+/* Parent-only: the API key is kept on this device and sent only to api.anthropic.com. */
+function keySection(){
+  const inp=h("input",{type:"password",id:"api-key",autocomplete:"off",spellcheck:"false",autocapitalize:"off",placeholder:"sk-ant-…","aria-label":t("keyTitle"),value:getKey()||null});
+  const status=h("p",{class:"fine",role:"status"},getKey()?t("keySet"):"");
+  const show=h("button",{type:"button",class:"link-btn",onclick:()=>{inp.type=inp.type==="password"?"text":"password";}},t("keyShow"));
+  const save=h("button",{class:"btn btn-primary",onclick:async()=>{
+    const v=inp.value.trim(); setKey(v);
+    if(!v){status.textContent=t("keyRemoved");return;}
+    status.textContent=t("keyTesting"); save.disabled=true;
+    try{await callClaude("Reply with the single word OK.",{modelTier:"quick",maxTokens:300}); status.textContent=t("keyOk");}
+    catch(e){status.textContent=errText(e);}
+    finally{save.disabled=false;}
+  }},t("keySave"));
+  return h("section",{class:"block key-box"},
+    h("h2",{class:"sec-title"},icon("key",16)," ",t("keyTitle")),
+    h("p",{class:"fine"},t("keyHelp")),
+    h("div",{class:"field"},inp,save),show,status);
+}
+function pinInput(id,label){
+  return h("input",{type:"password",id,inputmode:"numeric",pattern:"[0-9]*",maxlength:"4",autocomplete:"off",class:"pin-input","aria-label":label,placeholder:"••••"});
+}
+
+/* Estimated cost, from the token counts the API returns with every answer. */
+function fmtUSD(v){try{return new Intl.NumberFormat(uiLang(),{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2}).format(v);}catch(e){return "$"+v.toFixed(2);}}
+function costSection(){
+  const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1);
+  const cur=USAGE[monthKey()], old=USAGE[monthKey(d)];
+  return h("section",{class:"block"},h("h2",{class:"sec-title"},t("costTitle")),
+    cur&&cur.calls?h("p",{class:"tr-text"},t("costMonth",{n:cur.calls,cost:fmtUSD(cur.cost)})):h("p",{class:"empty"},t("costNone")),
+    old&&old.calls?h("p",{class:"fine"},t("costPrev",{cost:fmtUSD(old.cost)})):null,
+    h("p",{class:"fine"},t("costNote")));
+}
+
+/* Weekly summary for the parent, written from the history kept on this phone. */
+let weekCache=null;
+function weekData(){
+  const since=Date.now()-7*864e5;
+  return {entries:HIST.filter(e=>e.date>=since),words:LEX.filter(w=>(w.added||0)>=since)};
+}
+function promptWeek(entries,words){
+  const L=langDesc(settings.lang);
+  const modeName={ex:"exercises from a photo",lesson:"lesson from a photo",check:"check of the student's own work",exam:"test preparation"};
+  const lines=entries.map(e=>{
+    const d=e.data||{}, items=arr(d.items);
+    const opened=Object.keys(e.solved||{}).length, full=Object.keys(e.revealed||{}).length;
+    const copies=Object.values(e.copy||{}).map(c=>c&&c.status).filter(Boolean), flagged=Object.values(e.fb||{}).filter(v=>v==="down").length;
+    return "- "+new Date(e.date).toISOString().slice(0,10)+" · "+(modeName[e.mode]||e.mode)+" · topic: "+((d.title||d.topic)||"?")+
+      (items.length?" · "+items.length+" exercise(s): "+items.slice(0,4).map(it=>str(it.translation).slice(0,90)).join(" | ")+" · explanations opened: "+opened+", full solutions viewed: "+full:"")+
+      (copies.length?" · checked work: "+copies.join(", "):"")+(flagged?" · explanations flagged: "+flagged:"")+
+      (e.mode==="exam"&&d.date?" · test date: "+d.date:"");
+  }).join("\n");
+  return `You write a short weekly summary for a parent, in ${L}, about their child's practice of Hebrew (ulpan homework) in an app. The child moved to Israel recently and learns Hebrew with an ulpan teacher who does not speak the family's language (${gradeDesc(settings.grade)}). The app acts as the teacher's interpreter and tutor.
+
+Activity of the last 7 days:
+${lines||"(no exercises)"}
+New Hebrew words added to the child's word list: ${words.length}${words.length?" ("+words.slice(0,15).map(w=>w.he+" = "+w.meaning).join("; ")+")":""}.
+
+Write for the parent, warmly and factually. Use only what is in the data; never invent results.
+- "headline": one sentence that sums up the week.
+- "worked": the topics practised, as short items.
+- "progress": positive points visible in the data, or [].
+- "difficulties": difficulties visible in the data (mistakes found in checked work, flagged explanations, full solutions often opened), or [].
+- "suggestions": 1 to 3 concrete ideas for next week.
+
+Reply with only this JSON object: {"headline":"","worked":[""],"progress":[""],"difficulties":[""],"suggestions":[""]}`;
+}
+function normWeek(r){r=r||{};const L=x=>arr(x).map(str).filter(Boolean).slice(0,6);return {headline:str(r.headline),worked:L(r.worked),progress:L(r.progress),difficulties:L(r.difficulties),suggestions:L(r.suggestions)};}
+function weekCard(r){
+  const list=(k,items)=>items.length?h("div",{class:"res-row"},h("span",{class:"tr-label"},t(k)),h("ul",{class:"given"},items.map(x=>h("li",{},mt(x))))):null;
+  return h("div",{class:"week-card"},
+    r.headline?h("p",{class:"answer-main"},mt(r.headline)):null,
+    list("weekWorked",r.worked),list("weekProgress",r.progress),list("weekDiff",r.difficulties),list("weekSugg",r.suggestions));
+}
+function weekSection(){
+  const box=h("div",{class:"block","aria-live":"polite"});
+  const btn=h("button",{class:"btn btn-wide",onclick:run},icon("book"),t("weekBtn"));
+  async function run(){
+    const {entries,words}=weekData();
+    if(!entries.length&&!words.length){box.replaceChildren(h("p",{class:"empty"},t("weekEmpty")));return;}
+    const s=await aiReady, ctl=newCtl(); btn.disabled=true;
+    box.replaceChildren(workingView(null,t("thinking"),()=>ctl.abort()));
+    try{
+      const r=normWeek(await s.json(promptWeek(entries,words),{modelTier:tier("week"),signal:ctl.signal}));
+      weekCache={at:Date.now(),r}; box.replaceChildren(weekCard(r));
+    }catch(e){box.replaceChildren(e&&e.code==="cancelled"?"":h("p",{class:"alert",role:"alert"},errText(e)));}
+    finally{btn.disabled=false;}
+  }
+  if(weekCache&&Date.now()-weekCache.at<6*3600e3) box.append(weekCard(weekCache.r));
+  return h("section",{class:"block"},h("h2",{class:"sec-title"},t("weekTitle")),btn,box);
+}
+
+/* Backup: everything on this phone (photos included) in one file; the key and the PIN stay out. */
+async function exportData(){
+  const photos={};
+  for(const e of HIST){
+    const blobs=await photoDB.get(e.id);
+    if(blobs&&blobs.length) photos[e.id]=await Promise.all(blobs.map(b=>readDataURL(b)));
+  }
+  const data={app:"oulpan",version:1,exported:new Date().toISOString(),settings,parent:PARENT,hist:HIST,lex:LEX,fb:FB,usage:USAGE,photos};
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=h("a",{href:url,download:"oulpan-sauvegarde-"+dayStr()+".json"});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+async function importData(d){
+  settings=Object.assign({lang:"fr",grade:null,origin:"",hebrew:1},d.settings||{}); store.set(K.set,settings);
+  PARENT=Object.assign({helpMode:"free",quality:"eco"},d.parent||{}); saveParent();
+  HIST=arr(d.hist).slice(0,30); saveHist();
+  LEX=arr(d.lex); saveLex();
+  FB=arr(d.fb); saveFB();
+  USAGE=d.usage&&typeof d.usage==="object"?d.usage:{}; store.set(K.usage,USAGE);
+  photoURLs.clear();
+  const ph=d.photos||{};
+  for(const id in ph){
+    const blobs=[];
+    for(const u of arr(ph[id])){try{blobs.push(await (await fetch(u)).blob());}catch(e){}}
+    if(blobs.length) await photoDB.put(id,blobs);
+  }
+  await photoDB.keep(allHistIds());
+}
+function backupSection(){
+  const status=h("p",{class:"fine",role:"status"});
+  const exp=h("button",{class:"btn",onclick:async()=>{
+    exp.disabled=true; status.textContent=t("backupWorking");
+    try{await exportData();status.textContent=t("backupDone");}catch(e){status.textContent=t("errGeneric");}
+    finally{exp.disabled=false;}
+  }},icon("download"),t("backupExport"));
+  const input=h("input",{type:"file",accept:".json,application/json",id:"restore-file","aria-label":t("backupImport"),onchange:async ev=>{
+    const f=ev.target.files&&ev.target.files[0]; ev.target.value="";
+    if(!f) return;
+    let d;
+    try{d=JSON.parse(await f.text()); if(!d||d.app!=="oulpan"||!Array.isArray(d.hist)) throw 0;}
+    catch(e){status.textContent=t("backupBad");return;}
+    status.textContent="";
+    const box=h("div",{class:"alert"},
+      h("p",{class:"tr-text"},t("backupConfirm",{date:d.exported?fmtDate(Date.parse(d.exported)):"?"})),
+      h("div",{class:"fb-row",style:"margin-top:10px"},
+        h("button",{class:"btn",onclick:async()=>{
+          box.remove(); status.textContent=t("backupWorking");
+          try{await importData(d);toast(t("backupRestored"));render();}catch(e){status.textContent=t("backupBad");}
+        }},t("backupReplace")),
+        h("button",{class:"btn btn-ghost",onclick:()=>box.remove()},t("cancel"))));
+    wrap.append(box);
+  }});
+  const imp=h("label",{class:"btn btn-ghost file-btn"},icon("upload"),h("span",{},t("backupImport")),input);
+  const wrap=h("section",{class:"block"},h("h2",{class:"sec-title"},t("backupTitle")),h("p",{class:"fine"},t("backupHint")),h("div",{class:"fb-row"},exp,imp),status);
+  return wrap;
+}
+
+function screenParent(){
+  const body=h("div",{class:"block"});
+  const root=h("div",{class:"screen"},
+    h("p",{class:"eyebrow"},t("parentLocked")),
+    h("h1",{class:"title"},t("parentSpace")),body);
+  function createForm(isChange){
+    const a=pinInput("pin-new",t("pinCreate")), b=pinInput("pin-confirm",t("pinConfirm"));
+    const msg=h("p",{class:"fine",role:"status"});
+    const saveBtn=h("button",{class:"btn btn-primary btn-wide",onclick:async()=>{
+      if(!/^\d{4}$/.test(a.value)){msg.textContent=t("pinFormat");a.focus();return;}
+      if(a.value!==b.value){msg.textContent=t("pinMismatch");b.value="";b.focus();return;}
+      await setPin(a.value); parentUnlocked=true; toast(t("pinSaved")); showUnlocked();
+    }},t("savePin"));
+    body.replaceChildren(
+      isChange?null:h("p",{class:"tr-text"},t("pinAdvice")),
+      h("label",{class:"field-label",for:"pin-new"},t("pinCreate")),a,
+      h("label",{class:"field-label",for:"pin-confirm"},t("pinConfirm")),b,
+      saveBtn,msg,
+      isChange?h("button",{class:"link-btn",onclick:showUnlocked},t("cancel")):null);
+    focusSoon(a);
+  }
+  function lockForm(){
+    const a=pinInput("pin-enter",t("pinEnter"));
+    const msg=h("p",{class:"fine",role:"status"});
+    let busy=false;
+    async function submit(){
+      if(busy) return; busy=true;
+      const ok=await checkPin(a.value); busy=false;
+      if(ok){parentUnlocked=true;showUnlocked();}
+      else{msg.textContent=t("pinWrong");a.value="";a.focus();}
+    }
+    a.addEventListener("keydown",ev=>{if(ev.key==="Enter") submit();});
+    a.addEventListener("input",()=>{if(/^\d{4}$/.test(a.value)) submit();});
+    const forgot=h("button",{class:"link-btn",onclick:()=>{
+      forgot.replaceWith(h("div",{class:"alert"},
+        h("p",{class:"tr-text"},t("pinResetWarn")),
+        h("div",{class:"fb-row",style:"margin-top:10px"},
+          h("button",{class:"btn",onclick:()=>{store.del(K.pin);setKey("");toast(t("pinResetDone"));createForm(false);}},t("pinResetBtn")),
+          h("button",{class:"btn btn-ghost",onclick:lockForm},t("cancel")))));
+    }},t("pinForgot"));
+    body.replaceChildren(
+      h("label",{class:"field-label",for:"pin-enter"},t("pinEnter")),a,
+      h("button",{class:"btn btn-primary btn-wide",onclick:submit},icon("lock",18),t("unlock")),
+      msg,forgot);
+    focusSoon(a);
+  }
+  function showUnlocked(){
+    const modes=radioGroup(t("helpModeTitle"),[["free","helpFree","helpFreeSub"],["guided","helpGuided","helpGuidedSub"]].map(([k,a,b])=>({v:k,kids:[h("span",{class:"choice-main"},t(a)),h("span",{class:"choice-sub"},t(b))]})),PARENT.helpMode,v=>{PARENT.helpMode=v;saveParent();});
+    const quality=radioGroup(t("qualityTitle"),[["eco","qualityEco","qualityEcoSub"],["max","qualityMax","qualityMaxSub"]].map(([k,a,b])=>({v:k,kids:[h("span",{class:"choice-main"},t(a)),h("span",{class:"choice-sub"},t(b))]})),PARENT.quality,v=>{PARENT.quality=v;saveParent();});
+    const up=FB.filter(f=>f.vote==="up").length, down=FB.filter(f=>f.vote==="down");
+    const why=rs=>arr(rs).map(r=>t({calc:"fbCalc",read:"fbRead",unclear:"fbUnclear",other:"fbOther"}[r]||r)).join(", ");
+    body.replaceChildren(
+      keySection(),
+      weekSection(),
+      costSection(),
+      h("section",{class:"block"},h("h2",{class:"sec-title"},t("helpModeTitle")),modes),
+      h("section",{class:"block"},h("h2",{class:"sec-title"},t("qualityTitle")),quality),
+      h("section",{class:"block"},h("h2",{class:"sec-title"},t("fbTitle")),
+        FB.length?h("p",{class:"tr-text"},t("fbSummary",{up,down:down.length})):h("p",{class:"empty"},t("fbNone")),
+        down.length?h("ul",{class:"fb-list"},down.slice(0,5).map(f=>h("li",{},
+          h("span",{class:"fb-when"},[fmtDate(f.date),f.topic,t("exLabel")+" "+f.label].filter(Boolean).join(" · ")),
+          f.reasons&&f.reasons.length?h("span",{},why(f.reasons)):null,
+          f.comment?h("span",{class:"fb-comment"},f.comment):null))):null),
+      backupSection(),
+      h("div",{class:"fb-row"},
+        h("button",{class:"btn",onclick:()=>createForm(true)},t("pinChange")),
+        h("button",{class:"btn btn-primary",onclick:()=>{parentUnlocked=false;back();}},icon("lock",18),t("lock"))));
+  }
+  if(!pinRec()) createForm(false); else if(parentUnlocked) showUnlocked(); else lockForm();
+  return root;
+}
+
+function readDataURL(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("decode"));i.src=src;});}
+function drawTo(img,maxSide){
+  const w=img.naturalWidth||img.width||1,hh=img.naturalHeight||img.height||1,sc=Math.min(1,maxSide/Math.max(w,hh));
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(hh*sc));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c;
+}
+/* Returns {blob, thumb}: the file to send to Claude (JPEG, long edge 2000 px) and a small data: preview.
+   With {crop:true} the student first crops the photo to the exercise; null means they cancelled. */
+async function prepImage(file,o){
+  o=o||{};
+  let img=null;
+  try{img=await loadImg(await readDataURL(file));}catch(e){}
+  if(!img){
+    if(imgLimits.mediaTypes.indexOf(file.type)<0||file.size>5000000) throw new Error("unsupported");
+    return {blob:file,thumb:""};
+  }
+  let src=img;
+  if(o.crop){src=await cropDialog(img);if(!src) return null;}
+  const blob=await new Promise((res,rej)=>drawTo(src,2000).toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",.86));
+  let thumb="";
+  try{thumb=drawTo(src,360).toDataURL("image/jpeg",.8);}catch(e){}
+  return {blob,thumb};
+}
+
+/* Crop (and rotate) a photo to the exercise before sending it: sharper reading, less personal data.
+   Resolves with a canvas holding the kept area, or null if cancelled. */
+function cropDialog(img){
+  return new Promise(resolve=>{
+    const MIN=.08, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+    let work=drawTo(img,3000), sel={x:0,y:0,w:1,h:1}, dispW=1, dispH=1, drag=null;
+    const opener=document.activeElement;
+    const view=h("canvas",{class:"crop-view","aria-hidden":"true"});
+    const box=h("div",{class:"crop-box",tabindex:"0",role:"group","aria-label":t("cropTitle")},
+      ["tl","tr","bl","br"].map(k=>h("span",{class:"crop-handle h-"+k,"data-h":k})));
+    const frame=h("div",{class:"crop-frame"},view,box);
+    const stage=h("div",{class:"crop-stage"},frame);
+    function place(){
+      box.style.left=(sel.x*dispW)+"px"; box.style.top=(sel.y*dispH)+"px";
+      box.style.width=(sel.w*dispW)+"px"; box.style.height=(sel.h*dispH)+"px";
+    }
+    function layout(){
+      const sw=Math.max(80,stage.clientWidth-28), sh=Math.max(80,stage.clientHeight-28);
+      const sc=Math.min(sw/work.width,sh/work.height);
+      dispW=Math.max(1,Math.floor(work.width*sc)); dispH=Math.max(1,Math.floor(work.height*sc));
+      const dpr=Math.min(2,window.devicePixelRatio||1);
+      view.width=Math.round(dispW*dpr); view.height=Math.round(dispH*dpr);
+      view.style.width=dispW+"px"; view.style.height=dispH+"px";
+      frame.style.width=dispW+"px"; frame.style.height=dispH+"px";
+      view.getContext("2d").drawImage(work,0,0,view.width,view.height);
+      place();
+    }
+    function rotate(){
+      const c=document.createElement("canvas"); c.width=work.height; c.height=work.width;
+      const ctx=c.getContext("2d"); ctx.translate(c.width,0); ctx.rotate(Math.PI/2); ctx.drawImage(work,0,0);
+      work=c; sel={x:0,y:0,w:1,h:1}; layout();
+    }
+    box.addEventListener("pointerdown",e=>{
+      drag={mode:(e.target.dataset&&e.target.dataset.h)||"move",x0:e.clientX,y0:e.clientY,s:Object.assign({},sel)};
+      try{box.setPointerCapture(e.pointerId);}catch(_){}
+      e.preventDefault();
+    });
+    box.addEventListener("pointermove",e=>{
+      if(!drag) return;
+      const dx=(e.clientX-drag.x0)/dispW, dy=(e.clientY-drag.y0)/dispH, o=drag.s;
+      let x1=o.x,y1=o.y,x2=o.x+o.w,y2=o.y+o.h;
+      if(drag.mode==="move"){
+        x1=clamp(o.x+dx,0,1-o.w); y1=clamp(o.y+dy,0,1-o.h); x2=x1+o.w; y2=y1+o.h;
+      }else{
+        if(drag.mode[1]==="l") x1=clamp(o.x+dx,0,x2-MIN); else x2=clamp(x2+dx,x1+MIN,1);
+        if(drag.mode[0]==="t") y1=clamp(o.y+dy,0,y2-MIN); else y2=clamp(y2+dy,y1+MIN,1);
+      }
+      sel={x:x1,y:y1,w:x2-x1,h:y2-y1}; place();
+    });
+    const end=()=>{drag=null;};
+    box.addEventListener("pointerup",end); box.addEventListener("pointercancel",end);
+    box.addEventListener("keydown",e=>{
+      const st=.02, o=sel; let x=o.x,y=o.y;
+      if(e.key==="ArrowLeft") x=clamp(x-st,0,1-o.w); else if(e.key==="ArrowRight") x=clamp(x+st,0,1-o.w);
+      else if(e.key==="ArrowUp") y=clamp(y-st,0,1-o.h); else if(e.key==="ArrowDown") y=clamp(y+st,0,1-o.h);
+      else return;
+      e.preventDefault(); sel={x,y,w:o.w,h:o.h}; place();
+    });
+    function onKey(e){if(e.key==="Escape") done(false);}
+    function done(ok){
+      window.removeEventListener("resize",layout); document.removeEventListener("keydown",onKey);
+      ov.remove(); document.body.style.overflow="";
+      if(opener&&opener.focus){try{opener.focus();}catch(_){}}
+      if(!ok){resolve(null);return;}
+      const sx=Math.round(sel.x*work.width), sy=Math.round(sel.y*work.height);
+      const sw=Math.max(1,Math.min(work.width-sx,Math.round(sel.w*work.width))), sh=Math.max(1,Math.min(work.height-sy,Math.round(sel.h*work.height)));
+      const out=document.createElement("canvas"); out.width=sw; out.height=sh;
+      out.getContext("2d").drawImage(work,sx,sy,sw,sh,0,0,sw,sh);
+      resolve(out);
+    }
+    const okBtn=h("button",{class:"btn btn-primary",onclick:()=>done(true)},icon("check"),t("cropOk"));
+    const ov=h("div",{class:"viewer crop",role:"dialog","aria-modal":"true","aria-label":t("cropTitle")},
+      h("div",{class:"viewer-bar"},
+        h("button",{class:"icon-btn",onclick:()=>done(false),"aria-label":t("cancel"),title:t("cancel")},icon("x",22)),
+        h("span",{class:"crop-title"},t("cropTitle")),
+        h("button",{class:"icon-btn",onclick:rotate,"aria-label":t("cropRotate"),title:t("cropRotate")},icon("rotate",22))),
+      h("p",{class:"crop-hint"},t("cropHint")),
+      stage,
+      h("div",{class:"crop-actions"},
+        h("button",{class:"btn crop-ghost",onclick:()=>{sel={x:0,y:0,w:1,h:1};place();}},t("cropFull")),
+        okBtn));
+    document.body.append(ov); document.body.style.overflow="hidden";
+    document.addEventListener("keydown",onKey); window.addEventListener("resize",layout);
+    requestAnimationFrame(()=>{layout();try{okBtn.focus();}catch(_){}});
+  });
+}
+
+function screenCapture(params){
+  const mode=["lesson","check"].indexOf(params.mode)>=0?params.mode:"ex";
+  const TXT={
+    ex:{eyebrow:"modeEx",title:"capEx",tip:"capTip",go:"analyze",work:"reading"},
+    lesson:{eyebrow:"modeLesson",title:"capLesson",tip:"capTip",go:"analyze",work:"reading"},
+    check:{eyebrow:"modeCheck",title:"capCheck",tip:"capCheckTip",go:"checkBtn",work:"checking"}
+  }[mode];
+  const photos=[];
+  const maxN=()=>imgLimits.maxCount;
+  const tip=h("p",{class:"tip"},t(TXT.tip,{n:maxN()}));
+  const err=h("p",{class:"alert",role:"alert",hidden:true});
+  const thumbs=h("div",{class:"thumbs"});
+  /* The real file input covers the whole button, so the tap lands on it directly (no scripted click). */
+  function fileBtn(cls,ico,label,extra){
+    const input=h("input",Object.assign({type:"file",accept:"image/*","aria-label":label,onchange:onPick},extra));
+    const lab=h("label",{class:"btn file-btn "+cls},icon(ico),h("span",{},label),input);
+    lab.input=input;
+    return lab;
+  }
+  const btnCam=fileBtn("btn-primary btn-big","camera",t("takePhoto"),{id:"cam-"+mode,capture:"environment"});
+  const btnGal=fileBtn("btn-ghost","image",t("pickImage"),{id:"gal-"+mode,multiple:true});
+  const ta=h("textarea",{id:"text-"+mode,rows:"5",dir:"auto",placeholder:t("typePh"),"aria-label":t("typeText"),oninput:()=>sync()});
+  const textBox=h("div",{class:"block",hidden:true},h("span",{class:"tr-label"},t("typeText")),ta);
+  const typeBtn=h("button",{class:"link-btn",onclick:()=>openText(true)},icon("pencil",16),t("typeText"));
+  function openText(focus){textBox.hidden=false;typeBtn.hidden=true;if(focus) ta.focus();}
+  const analyzeBtn=h("button",{class:"btn btn-primary btn-wide btn-big",disabled:true,onclick:start},t(TXT.go),icon("arrow"));
+  const body=h("div",{class:"cap-body"},tip,h("div",{class:"cap-actions"},btnCam,btnGal),thumbs,typeBtn,textBox,err,analyzeBtn,h("p",{class:"fine"},t("privacy")));
+  const root=h("div",{class:"screen"},
+    h("p",{class:"eyebrow"},t(TXT.eyebrow)),
+    h("h1",{class:"title"},t(TXT.title)),
+    body);
+  function showErr(m){err.textContent=m||"";err.hidden=!m;}
+  function sync(){
+    thumbs.replaceChildren(...photos.map((p,i)=>h("div",{class:"thumb"},
+      p.thumb?h("img",{src:p.thumb,alt:t("photo")+" "+(i+1)}):h("div",{class:"thumb-ph grid-paper"},icon("image",26),h("span",{},t("photo")+" "+(i+1))),
+      p.file?h("button",{type:"button",class:"thumb-crop","aria-label":t("recrop"),title:t("recrop"),onclick:async()=>{
+        try{const r=await prepImage(p.file,{crop:true}); if(r){r.file=p.file;photos[i]=r;sync();}}catch(_){showErr(t("errImage"));}
+      }},icon("crop",18)):null,
+      h("button",{type:"button","aria-label":t("remove"),title:t("remove"),onclick:()=>{photos.splice(i,1);sync();}},icon("x",18)))));
+    analyzeBtn.disabled=!(photos.length||ta.value.trim());
+    const full=photos.length>=maxN();
+    for(const b of [btnCam,btnGal]){b.input.disabled=full;b.classList.toggle("is-disabled",full);}
+    btnCam.classList.toggle("btn-primary",!photos.length);
+  }
+  async function onPick(e){
+    const input=e.target, files=Array.from(input.files||[]);
+    showErr("");
+    for(const f of files){
+      if(photos.length>=maxN()) break;
+      try{const r=await prepImage(f,{crop:true}); if(r){r.file=f;photos.push(r);}}catch(_){showErr(t("errImage"));}
+    }
+    input.value="";
+    sync();
+  }
+  async function start(){
+    showErr("");
+    const s=await aiReady;
+    const text=ta.value.trim();
+    const withImages=photos.length>0;
+    if(!withImages&&!text){openText(true);return;}
+    const ctl=newCtl();
+    body.hidden=true;
+    const work=workingView(withImages&&photos[0]?photos[0].thumb:"",t(TXT.work),()=>ctl.abort());
+    root.append(work);
+    try{
+      const prompt=mode==="lesson"?promptLesson(text,withImages):mode==="check"?promptCopyScan(text,withImages):promptScan(text,withImages);
+      const raw=await s.json(prompt,opts({images:withImages?photos.map(p=>p.blob):null,signal:ctl.signal,modelTier:tier(mode==="check"?"copy":"read")}));
+      const data=mode==="lesson"?normLesson(raw):mode==="check"?normCopyScan(raw):normScan(raw);
+      const empty=mode==="lesson"?(!data.translation.length&&!data.key_ideas.length):!data.items.length;
+      if(empty) throw {code:"nothing",message:data.problem};
+      const copy=mode==="check"?data.checks:{};
+      delete data.checks;
+      const entry={id:uid(),mode,date:Date.now(),lang:settings.lang,grade:settings.grade,origin:settings.origin||"",data,solved:{},revealed:{},fb:{},copy};
+      HIST.unshift(entry); HIST=HIST.slice(0,30); saveHist();
+      if(withImages) await photoDB.put(entry.id,photos.map(p=>p.blob));
+      photoDB.keep(allHistIds());
+      const added=addVocab(data.vocabulary);
+      go(MODE_SCREEN[mode],{id:entry.id},true);
+      if(added) toast(t("addedN",{n:added}));
+    }catch(e){
+      work.remove(); body.hidden=false;
+      if(e&&e.code==="cancelled") return;
+      showErr(errText(e));
+    }
+  }
+  if(!getKey()) showErr(t("errNoKey"));
+  return root;
+}
+
+function notFound(){return h("div",{class:"screen"},h("p",{class:"empty"},t("notFound")),h("button",{class:"btn btn-primary",onclick:home},"Oulpan"));}
+
+/* One exercise card; the Hebrew text can be corrected, then it is translated again. */
+function exCard(e,it,i){
+  const li=h("li",{class:"ex-card"});
+  const head=()=>h("div",{class:"ex-head"},h("span",{},t("exLabel")+" "+it.label),h("span",{class:"he-inline",lang:"he",dir:"rtl"},"תרגיל "+it.label));
+  function view(){
+    li.replaceChildren(...[head(),
+      it.hebrew?heBlock(it.hebrew):h("p",{class:"fine"},t("noStatement")),
+      it.translit?h("p",{class:"translit"},it.translit):null,
+      e.example?null:h("button",{class:"link-btn",onclick:edit},icon("pencil",16),t("editText")),
+      trBlock(it.translation),
+      figureBlock(it.figure),
+      (it.hebrew||it.translation)?h("button",{class:"btn btn-wide"+(e.solved[i]?"":" btn-primary"),onclick:()=>go("solve",{id:e.id,idx:i})},e.solved[i]?t("reviewBtn"):t("explainBtn"),icon("arrow",18)):null].filter(Boolean));
+  }
+  function edit(){
+    const ta=h("textarea",{id:"edit-"+e.id+"-"+i,rows:String(Math.max(3,it.hebrew.split("\n").length+1)),dir:"rtl",lang:"he",class:"he-edit","aria-label":t("editText")});
+    ta.value=it.hebrew;
+    const status=h("p",{class:"fine",role:"status"});
+    const save=h("button",{class:"btn btn-primary",onclick:async()=>{
+      const v=ta.value.trim();
+      if(!v||v===it.hebrew){view();return;}
+      save.disabled=true; status.textContent=t("retranslating");
+      try{
+        const s=await aiReady;
+        const r=await s.json(promptRetranslate(e,it,v),{modelTier:tier("translate"),maxTokens:4000});
+        it.hebrew=v; it.translation=str(r&&r.translation)||it.translation; it.translit=str(r&&r.translit)||it.translit; it.edited=true;
+        delete e.solved[i]; delete ens(e,"revealed")[i]; delete ens(e,"fb")[i]; delete ens(e,"copy")[i];
+        saveEntry(e); view(); toast(t("textUpdated"));
+      }catch(err){status.textContent=errText(err);save.disabled=false;}
+    }},t("saveText"));
+    li.replaceChildren(head(),
+      h("label",{class:"tr-label",for:"edit-"+e.id+"-"+i},t("editText")),ta,
+      h("div",{class:"fb-row"},save,h("button",{class:"btn btn-ghost",onclick:view},t("cancel"))),status);
+    focusSoon(ta);
+  }
+  view();
+  return li;
+}
+function screenExercises(params){
+  const e=getEntry(params.id); if(!e) return notFound();
+  const d=e.data;
+  return h("div",{class:"screen"},
+    h("div",{class:"example-head"},
+      e.example?h("span",{class:"badge"},t("exampleBadge")):null,
+      e.example?h("p",{class:"fine"},t("exampleNote")):null,
+      h("h1",{class:"title"},d.topic||t("modeEx"))),
+    h("p",{class:"meta"},t("exFound",{n:d.items.length}),d.grade_guess?[" · ",h("span",{class:"he-inline",lang:"he",dir:"rtl"},d.grade_guess)]:null),
+    e.example?null:photoStrip(e.id),
+    e.example?null:h("div",{class:"callout"},h("span",{class:"tr-label"},t("readCheckTitle")),h("p",{},t("readCheck"))),
+    h("ol",{class:"ex-list"},d.items.map((it,i)=>exCard(e,it,i))),
+    d.vocabulary.length?vocabSection(d.vocabulary):null,
+    h("button",{class:"btn btn-ghost btn-wide",onclick:()=>go("capture",{mode:"ex"})},icon("camera"),t("another")));
+}
+
+function solutionView(e,idx,it,sol,onRedo){
+  const ctx=makeCtx(e,it,sol);
+  const revealed=ens(e,"revealed");
+  const head=[
+    sol.goal?h("div",{class:"callout"},h("div",{class:"tr-head"},h("span",{class:"tr-label"},t("goal")),listenBtn(sol.goal,e.lang)),h("p",{class:"tr-text"},mt(sol.goal))):null,
+    sol.given.length?h("section",{class:"block"},h("h2",{class:"sec-title"},t("given")),h("ul",{class:"given"},sol.given.map(g=>h("li",{},mt(g))))):null,
+    diffCard(sol.differences)].filter(Boolean);
+  function fullParts(){
+    const ans=answerReveal(sol);
+    ctx.onAllShown=()=>ans.promote();
+    return [
+      sol.method.name?h("section",{class:"block"},h("h2",{class:"sec-title"},t("method")),h("p",{class:"method-name"},mt(sol.method.name)),sol.method.hebrew?h("p",{class:"method-he",lang:"he",dir:"rtl"},sol.method.hebrew):null):null,
+      sol.verified?h("p",{class:"notice"},icon("check",18),t("calcVerified")):null,
+      stepsView(sol.steps,ctx),
+      ans,
+      feedbackView(e,idx,it,onRedo),
+      copyCheckView(e,idx,ctx,sol),
+      h("hr",{class:"divider"}),
+      practiceView(ctx),
+      askView(ctx,"ask-"+e.id+"-"+idx,t("ask"))].filter(Boolean);
+  }
+  const root=h("div",{class:"screen",style:"padding-top:0"},head);
+  if(revealed[idx]){root.append(...fullParts());return root;}
+  const coach=coachView(e,idx,ctx,sol);
+  const wrap=h("div",{class:"block"},coach.root,copyCheckView(e,idx,ctx,sol,()=>coach.sync()),coach.lockNote,coach.fullBtn);
+  coach.fullBtn.addEventListener("click",()=>{
+    revealed[idx]=true; saveEntry(e);
+    const parts=fullParts();
+    wrap.replaceWith(...parts);
+    smoothTo(parts[0]);
+  });
+  root.append(wrap);
+  return root;
+}
+
+function screenSolve(params){
+  const e=getEntry(params.id); if(!e) return notFound();
+  const idx=Number(params.idx)||0, it=e.data.items[idx]; if(!it) return notFound();
+  const area=h("div",{});
+  const root=h("div",{class:"screen"},
+    h("p",{class:"eyebrow"},e.data.topic||t("modeEx")),
+    h("h1",{class:"title"},t(e.mode==="exam"?"questionLabel":"exLabel")+" "+it.label),
+    it.hebrew?heBlock(it.hebrew):null,it.translit?h("p",{class:"translit"},it.translit):null,trBlock(it.translation,e.lang),figureBlock(it.figure),
+    e.example?null:photoStrip(e.id),
+    area);
+  function onRedo(reasons,comment){load({reasons,comment,previous:e.solved[idx]});smoothTo(area);}
+  async function load(redo){
+    const s=await aiReady;
+    const ctl=newCtl();
+    area.replaceChildren(workingView(null,t(redo?"redoing":"solving"),()=>ctl.abort()));
+    try{
+      /* The text was read and checked: resend the photo only for a figure, a missing statement or a misreading. */
+      const needPhoto=!it.hebrew||!!it.figure||(!!redo&&arr(redo.reasons).indexOf("read")>=0);
+      const imgs=e.example||e.mode==="exam"||!needPhoto?null:await photoDB.get(e.id);
+      const meta={};
+      const raw=await s.json(promptSolve(e,it,!!(imgs&&imgs.length),redo),opts({images:imgs&&imgs.length?imgs:null,signal:ctl.signal,modelTier:tier(redo?"redo":"solve"),meta}));
+      const sol=normSolve(raw);
+      if(!sol.steps.length) throw {code:"empty"};
+      sol.verified=false;
+      e.solved[idx]=sol;
+      if(redo){ens(e,"revealed")[idx]=true;delete ens(e,"fb")[idx];}
+      saveEntry(e);
+      area.replaceChildren(solutionView(e,idx,it,sol,onRedo));
+    }catch(err){
+      area.replaceChildren(retryBox(err&&err.code==="cancelled"?"":errText(err),()=>load(redo)));
+    }
+  }
+  if(e.solved[idx]) area.append(solutionView(e,idx,it,e.solved[idx],onRedo)); else load();
+  return root;
+}
+
+function screenCheck(params){
+  const e=getEntry(params.id); if(!e) return notFound();
+  const d=e.data, copies=ens(e,"copy");
+  return h("div",{class:"screen"},
+    h("p",{class:"eyebrow"},t("modeCheck")),
+    h("h1",{class:"title"},d.topic||t("modeCheck")),
+    h("p",{class:"meta"},t("checkFound",{n:d.items.length})),
+    photoStrip(e.id),
+    h("ol",{class:"ex-list"},d.items.map((it,i)=>h("li",{class:"ex-card"},
+      h("div",{class:"ex-head"},h("span",{},t("exLabel")+" "+it.label),h("span",{class:"he-inline",lang:"he",dir:"rtl"},"תרגיל "+it.label)),
+      copies[i]?copyResult(copies[i]):null,
+      it.hebrew?heBlock(it.hebrew):null,
+      it.translation?trBlock(it.translation):null,
+      (it.hebrew||it.translation)?h("button",{class:"btn btn-wide",onclick:()=>go("solve",{id:e.id,idx:i})},e.solved[i]?t("reviewBtn"):t("explainBtn"),icon("arrow",18)):null))),
+    d.vocabulary.length?vocabSection(d.vocabulary):null,
+    h("button",{class:"btn btn-primary btn-wide",onclick:()=>go("capture",{mode:"check"})},icon("camera"),t("checkAnother")));
+}
+
+function screenLesson(params){
+  const e=getEntry(params.id); if(!e) return notFound();
+  const d=e.data;
+  const ctx={kind:"lesson",lang:e.lang,grade:e.grade,origin:e.origin||"",title:d.title,
+    hebrew:d.translation.map(p=>p.hebrew).join("\n").slice(0,4000),
+    translation:d.translation.map(p=>p.translation).join("\n").slice(0,4000),
+    statement:d.example.statement,steps:d.example.steps,answer:d.example.answer};
+  return h("div",{class:"screen"},
+    h("p",{class:"eyebrow"},t("modeLesson")),
+    h("h1",{class:"title"},d.title||t("modeLesson")),
+    d.title_hebrew?h("p",{class:"title-he",lang:"he",dir:"rtl"},d.title_hebrew):null,
+    photoStrip(e.id),
+    d.key_ideas.length?h("section",{class:"block"},h("div",{class:"nb-head"},h("h2",{class:"sec-title"},t("keyIdeas")),listenBtn(d.key_ideas.join(". "),e.lang)),h("ul",{class:"ideas"},d.key_ideas.map(k=>h("li",{},mt(k))))):null,
+    d.translation.length?h("section",{class:"block"},h("h2",{class:"sec-title"},t("translation")),
+      h("div",{class:"pairs"},d.translation.map(p=>h("div",{class:"pair"},p.hebrew?heBlock(p.hebrew):null,p.translit?h("p",{class:"translit"},p.translit):null,h("p",{class:"tr-text"},mt(p.translation)))))):null,
+    d.example.steps.length?h("section",{class:"block"},h("h2",{class:"sec-title"},t("workedEx")),
+      d.example.statement?h("p",{class:"statement"},mt(d.example.statement)):null,
+      stepsView(d.example.steps,ctx),
+      d.example.answer?answerReveal({answer:d.example.answer}):null):null,
+    d.check_questions.length?h("section",{class:"block"},h("h2",{class:"sec-title"},t("checkQs")),
+      d.check_questions.map(q=>h("details",{class:"q"},h("summary",{},mt(q.question)),h("p",{},mt(q.answer))))):null,
+    d.vocabulary.length?vocabSection(d.vocabulary):null,
+    askView(ctx,"ask-lesson-"+e.id,t("askLesson")));
+}
+
+function screenLexicon(){
+  const root=h("div",{class:"screen"},h("h1",{class:"title"},t("lexTitle")));
+  if(!LEX.length){
+    const sample=exampleEntry().data.vocabulary.slice(0,4);
+    root.append(h("p",{class:"empty"},t("lexEmpty")),
+      h("section",{class:"block"},h("span",{class:"badge"},t("exampleBadge")),h("ul",{class:"words is-example"},sample.map(w=>wordRow(w)))));
+    return root;
+  }
+  const due=dueWords().length;
+  let review=false,q="";
+  const count=h("p",{class:"meta"});
+  const list=h("ul",{class:"words"});
+  const search=h("input",{type:"search",id:"lex-search",placeholder:t("searchPh"),"aria-label":t("searchPh"),oninput:ev=>{q=ev.target.value.trim().toLowerCase();draw();}});
+  const toggle=h("button",{class:"btn btn-ghost","aria-pressed":"false",onclick:()=>{review=!review;toggle.setAttribute("aria-pressed",String(review));draw();}},t("review"));
+  function draw(){
+    count.textContent=t("tileLexSub",{n:LEX.length});
+    const items=LEX.filter(w=>!q||w.he.indexOf(q)>=0||(w.translit||"").toLowerCase().indexOf(q)>=0||(w.meaning||"").toLowerCase().indexOf(q)>=0);
+    list.replaceChildren(...items.map(w=>wordRow(w,{review,onDelete:()=>{LEX=LEX.filter(x=>x!==w);saveLex();draw();}})));
+  }
+  root.append(count,
+    due?h("button",{class:"btn btn-primary btn-wide btn-big",onclick:()=>go("review")},icon("words"),t("reviewNow",{n:due})):h("p",{class:"notice"},icon("check",18),t("reviewNone")),
+    h("div",{class:"lex-tools"},search,toggle),list);
+  draw();
+  return root;
+}
+
+/* Daily review: a word comes back after 1, 2, 4, 8, then 16 days while it is known; a miss sends it back to today. */
+function screenReview(){
+  const root=h("div",{class:"screen"},h("p",{class:"eyebrow"},t("tileLex")),h("h1",{class:"title"},t("reviewTitle")));
+  const queue=dueWords().sort(()=>Math.random()-.5).slice(0,15);
+  const total=queue.length, missed=new Set(); let known=0;
+  const fill=h("span",{class:"progress-fill"}), counter=h("p",{class:"meta"});
+  const area=h("div",{class:"block"});
+  if(!total){root.append(h("p",{class:"empty"},t("reviewNone")));return root;}
+  root.append(h("div",{class:"progress","aria-hidden":"true"},fill),counter,area);
+  function next(){
+    fill.style.width=Math.round(known/total*100)+"%";
+    if(!queue.length){
+      counter.textContent="";
+      area.replaceChildren(h("p",{class:"answer-main"},t("reviewDone",{n:total})),h("button",{class:"btn btn-primary btn-wide",onclick:back},t("back")));
+      return;
+    }
+    const w=queue[0], reverse=(w.box||0)>=2&&Math.random()<.5;
+    counter.textContent=t("reviewProgress",{i:Math.min(known+1,total),n:total});
+    const card=h("div",{class:"review-card grid-paper"},
+      h("span",{class:"tr-label"},t(reverse?"reviewQRev":"reviewQ")),
+      reverse?h("p",{class:"review-front"},w.meaning):h("p",{class:"review-front review-he",lang:"he",dir:"rtl"},w.nikud||w.he),
+      reverse?null:speakBtn(w.he));
+    const show=h("button",{class:"btn btn-primary btn-wide",onclick:()=>{
+      show.remove();
+      card.append(h("div",{class:"review-ans"},
+        reverse?h("p",{class:"review-back review-he",lang:"he",dir:"rtl"},w.nikud||w.he):h("p",{class:"review-back"},w.meaning),
+        w.translit?h("p",{class:"word-tr"},w.translit):null,
+        reverse?speakBtn(w.he):null),
+        h("div",{class:"fb-row review-grades"},
+          h("button",{class:"btn",onclick:()=>grade(false)},t("reviewAgain")),
+          h("button",{class:"btn btn-primary",onclick:()=>grade(true)},icon("check"),t("reviewKnew"))));
+    }},t("reviewShow"));
+    card.append(show);
+    area.replaceChildren(card);
+    focusSoon(show);
+  }
+  function grade(ok){
+    const w=queue.shift();
+    if(ok){w.box=missed.has(w)?1:Math.min(5,(w.box||0)+1);w.due=addDays(BOX_DAYS[w.box]);known++;}
+    else{w.box=0;w.due=dayStr();missed.add(w);queue.push(w);}
+    saveLex(); next();
+  }
+  next();
+  return root;
+}
+
+
+function removeProfile(id){
+  for(const k of ["settings","history","lexicon","feedback"]) store.del("oulpan."+id+"."+k);
+  PROFILES=PROFILES.filter(p=>p.id!==id);
+  if(activeId===id) activeId=PROFILES.length?PROFILES[0].id:"";
+  saveProfiles(); loadProfile();
+  photoDB.keep(allHistIds());
+}
+function screenProfiles(){
+  const first=!PROFILES.length;
+  const list=h("div",{class:"block"});
+  const inp=h("input",{type:"text",id:"new-profile",placeholder:t("profileName"),"aria-label":t("profileName"),autocomplete:"off",maxlength:"24"});
+  let pending=null;
+  function draw(){
+    list.replaceChildren(...PROFILES.map(p=>h("div",{class:"profile-row"},
+      h("button",{class:"btn"+(p.id===activeId?" btn-primary":""),onclick:()=>{selectProfile(p.id);home();}},p.name||t("profileUnnamed")),
+      h("button",{class:"link-btn",onclick:()=>{
+        if(pending!==p.id){pending=p.id;draw();return;}
+        pending=null; removeProfile(p.id);
+        if(!PROFILES.length){render();return;}
+        draw();
+      }},pending===p.id?t("profileDeleteSure",{name:p.name}):t("profileDelete")))));
+  }
+  function add(){
+    const name=inp.value.trim(); if(!name){inp.focus();return;}
+    const p={id:uid(),name:name.slice(0,24)};
+    PROFILES.push(p); selectProfile(p.id);
+    stack=[{name:"home",params:{}}]; go("settings");
+  }
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter") add();});
+  draw();
+  return h("div",{class:"screen"},
+    h("h1",{class:"title"},t("profilesTitle")),
+    h("p",{class:"fine"},first?t("profileFirst"):t("profilesHint")),
+    list,
+    h("div",{class:"field"},inp,h("button",{class:"btn btn-primary",onclick:add},t("profileAdd"))));
+}
+const SCREENS={home:screenHome,settings:screenSettings,parent:screenParent,capture:screenCapture,exercises:screenExercises,solve:screenSolve,check:screenCheck,lesson:screenLesson,lexicon:screenLexicon,review:screenReview,profiles:screenProfiles};
+
+/* install to home screen (Chrome on Android) */
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault(); installEvt=e;
+  if(stack[stack.length-1].name==="home") render();
+});
+window.addEventListener("appinstalled",()=>{
+  installEvt=null;
+  if(stack[stack.length-1].name==="home") render();
+});
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
+}
+render();
+})();
+
+</script>
+</body>
+</html>
